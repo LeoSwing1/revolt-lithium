@@ -34,7 +34,16 @@ Events: `generate_lead` (quote / dealer), `click_call`, `click_whatsapp`, `click
 The form shows success **only** when the API answers `ok: true`. Anything else shows a one-tap WhatsApp message with the same details, plus both phone numbers, so a lead is never lost and the visitor is never told something was sent when it wasn't.
 
 ## Design system (`css/site.css`)
-Midnight `#0B1D36`, deep navy `#102B50`, ivory `#F8FAF7`, lime `#A8D829`, graphite `#252D38`, soft grey `#E9EEF2`. Type: Archivo (display, variable width) + Figtree (text), self-hosted. Light and dark sections alternate. Motion is limited to one hero carousel and section reveals, and switches off with `prefers-reduced-motion`.
+Forest night `#0C1F17`, forest `#12301F`, ivory `#F7F6F1`, amber `#F2B035` (accent; deep amber `#8A5A0B` for small text on light backgrounds), graphite `#1E2622`, soft grey `#ECEDE6`. Type: Archivo (display, variable width) + Figtree (text), self-hosted. Light and dark sections alternate. Motion is limited to one hero carousel and section reveals, and switches off with `prefers-reduced-motion`. The old navy + lime tokens keep their variable names (`--midnight`, `--lime`, …) so components did not need renaming.
+
+### Logo
+Trust-shield mark (amber shield, bolt) + REVOLT wordmark + tagline "LiFePO4 Batteries · Made in India". Inline SVG lives in `scripts/partials.ts` (`MARK`, `brandmark()`), so header, drawer, footer and dropdown always match. Files: `favicon.svg`, `img/icon-512.png` (app icon, WhatsApp/GBP profile picture), `img/brand/revolt-lockup-dark.png` (light backgrounds, also the schema logo), `img/brand/revolt-lockup-light.png` (dark backgrounds, used in emails), `img/og.jpg` (share image).
+
+### Product images
+`img/a/` holds the raw cutouts; `scripts/enhance-images.py` cleans them (alpha edge, tone, sharpen) and frames each on a 1000×750 canvas with a soft floor shadow into `img/c/<id>.webp` + `-400` thumbnails. Product pages use `img/p/<id>-600|1200.(webp|avif)`, generated from `img/c`. For new photos: drop the transparent cutout in `img/a/<id>.webp`, run the script, then regenerate `img/p`. Best results come from a proper product shoot (white sweep, front-on, even light).
+
+### Product finder (Specifications)
+Cards with filter by use (E-Rickshaw / E-2 Wheeler / Inverter & Solar), brand chips and sort (voltage, energy, warranty). Built from `REVOLT_MODELS` in `js/config.js` — add or move a model there and the finder, showcase, mega menu, calculators, category pages and sitemap all follow. Example: LG 96V 105Ah is `vehicle: 'inverter'` (Solar & Energy Storage).
 
 ## Homepage sections
 Sticky header with Brands dropdown and Batteries mega menu → hero carousel → trust strip → interactive showcase (E-Rickshaw / E-2 Wheeler / Inverter & Solar, zoom, 3D, spec panel) → Livgreen & Redtuff brand stories → engineering (BMS diagram) → comparison table + 51.2V spec sheet → 4 calculators → quality & manufacturing (real factory photos) → dealer network (map, search, enquiry form) → quotation form → guides → FAQ → footer (privacy, terms).

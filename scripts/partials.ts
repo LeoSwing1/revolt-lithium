@@ -6,7 +6,11 @@ const ic = {
   phone: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg>',
   wa: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.5 14.4c-.3-.1-1.8-.9-2-1-.3-.1-.5-.1-.7.1-.2.3-.8 1-.9 1.2-.2.2-.3.2-.6.1a8 8 0 0 1-4-3.5c-.3-.5.3-.5.9-1.6.1-.2 0-.4 0-.5l-.9-2.2c-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.5s1.1 2.9 1.2 3.1c.1.2 2.1 3.2 5.1 4.5 1.9.8 2.6.9 3.6.7.6-.1 1.8-.7 2-1.4.3-.7.3-1.3.2-1.4l-.8-.5zM12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2z"/></svg>',
   mail: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>',
-  lang: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 21c-4.97 0-9-4.03-9-9s4.03-9 9-9 9 4.03 9 9-4.03 9-9 9z"/><path d="M12 3a9 9 0 0 0 0 18" stroke-linecap="round"/></svg>'
+  lang: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 21c-4.97 0-9-4.03-9-9s4.03-9 9-9 9 4.03 9 9-4.03 9-9 9z"/><path d="M12 3a9 9 0 0 0 0 18" stroke-linecap="round"/></svg>',
+  fb: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg>',
+  ig: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg>',
+  yt: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>',
+  li: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 0 1-2.063-2.065 2.064 2.064 0 1 1 2.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg>'
 };
 
 const langBtns = '<button type="button" class="lang-btn" data-lang="en" style="width:100%;text-align:left;background:none;border:0;padding:.5rem .75rem;cursor:pointer;font-weight:600;border-radius:6px"><span class="lang-flag">🌍</span> <span class="lang-name">English (EN)</span></button><button type="button" class="lang-btn" data-lang="hi" style="width:100%;text-align:left;background:none;border:0;padding:.5rem .75rem;cursor:pointer;font-weight:600;border-radius:6px"><span class="lang-flag">🇮🇳</span> <span class="lang-name">हिन्दी (HI)</span></button><button type="button" class="lang-btn" data-lang="bn" style="width:100%;text-align:left;background:none;border:0;padding:.5rem .75rem;cursor:pointer;font-weight:600;border-radius:6px"><span class="lang-flag">🇧🇩</span> <span class="lang-name">বাংলা (BN)</span></button><button type="button" class="lang-btn" data-lang="ta" style="width:100%;text-align:left;background:none;border:0;padding:.5rem .75rem;cursor:pointer;font-weight:600;border-radius:6px"><span class="lang-flag">🇮🇳</span> <span class="lang-name">தமிழ் (TA)</span></button>';
@@ -16,18 +20,21 @@ const groups = (c: Ctx) => ([
 ] as const).map(([name, key, path]) => ({ name, key, path, ids: Object.keys(c.models).filter(id => c.models[id].vehicle === key) }));
 const a = (c: Ctx, hash: string) => (c.home ? '' : c.rel) + hash;   // section anchors resolve to the homepage from sub-pages
 
+export const MARK = '<svg class="bm-ico" viewBox="0 0 96 108" aria-hidden="true" focusable="false"><path d="M48 3 90 17v34c0 27-18 45-42 54C24 96 6 78 6 51V17z" class="bm-cap"/><path d="M48 13 80 24v27c0 21-13 36-32 44C29 87 16 72 16 51V24z" class="bm-body"/><path d="M53 26 33 58h13l-5 25 22-35H50z" class="bm-bolt"/></svg>';
+export const brandmark = (tag = true) => `<span class="bm">${MARK}<span class="bm-t"><b>REVOLT</b>${tag ? '<small>LiFePO4 Batteries · Made in India</small>' : ''}</span></span>`;
+
 export function header(c: Ctx): string {
   const r = c.rel, g = groups(c), M = c.models;
   const mega = g.map(x => `<div><p class="h4">${x.name}</p>${x.ids.map(id => `<a href="${r}batteries/${c.slug(id)}/"><b style="font-weight:600">${M[id].brand} ${M[id].code}</b><span>${M[id].v}V ${M[id].ah}Ah</span></a>`).join('')}<a href="${r}${x.path}" class="link" style="text-decoration:none">All ${x.name.toLowerCase()} batteries</a></div>`).join('');
   return `<header class="hdr" id="hdr">
   <div class="container">
-    <a class="logo" href="${c.home ? '#top' : r}" aria-label="REVOLT Lithium Energy Solutions, home"><span class="logo-text">REVOLT</span></a>
+    <a class="logo" href="${c.home ? '#top' : r}" aria-label="REVOLT LiFePO4 Batteries · Made in India, home">${brandmark()}</a>
     <nav aria-label="Main"><ul class="nav">
       <li><button class="nav-a" type="button" aria-expanded="false" aria-controls="dd-brands" data-i18n="brands">Our Brands ${ic.chev}</button>
         <div class="dd" id="dd-brands">
           <a href="${r}livgreen/"><img src="${r}img/brand/livgreen-logo-dark.webp" alt="" width="706" height="465"><span><b>Livgreen</b><small>Advanced lithium battery technology</small></span></a>
           <a href="${r}redtuff/"><img src="${r}img/brand/redtuff-logo-dark.webp" alt="" width="785" height="352"><span><b>Redtuff</b><small>Always on. Always win.</small></span></a>
-          <a href="${a(c, '#brands')}"><img src="${r}img/brand/revolt-logo-dark.webp" alt="" width="888" height="304"><span><b>Revolt RLES</b><small>Our own series with Bluetooth BMS</small></span></a>
+          <a href="${a(c, '#brands')}"><span class="dd-mark">${MARK}</span><span><b>Revolt RLES</b><small>Our own series with Bluetooth BMS</small></span></a>
         </div></li>
       <li><button class="nav-a" type="button" aria-expanded="false" aria-controls="dd-batteries" data-i18n="batteries">Batteries ${ic.chev}</button>
         <div class="dd mega" id="dd-batteries">${mega}<div class="feature"><div><b>Not sure which battery?</b><p style="margin-top:.5rem;font-size:.9rem">Compare range, backup and 3-year cost before you buy.</p></div><a class="btn btn--lime btn--sm" href="${a(c, '#calculators')}">Open calculators</a></div></div></li>
@@ -47,7 +54,7 @@ export function header(c: Ctx): string {
   </div>
 </header>
 <div class="drawer" id="drawer" role="dialog" aria-modal="true" aria-label="Menu">
-  <div class="drawer-top"><span class="logo-text">REVOLT</span><button class="drawer-x" type="button" aria-label="Close menu">×</button></div>
+  <div class="drawer-top">${brandmark()}<button class="drawer-x" type="button" aria-label="Close menu">×</button></div>
   <nav aria-label="Mobile">
     <details><summary data-i18n="batteries">Batteries</summary><div class="sub">${g.map(x => `<a href="${r}${x.path}">${x.name}<span>${x.ids.length} models</span></a>`).join('')}<a href="${a(c, '#batteries')}">Product showcase<span>3D view</span></a></div></details>
     <details><summary data-i18n="brands">Our Brands</summary><div class="sub"><a href="${r}livgreen/">Livgreen<span>Advanced technology</span></a><a href="${r}redtuff/">Redtuff<span>Always on</span></a><a href="${a(c, '#brands')}">Revolt RLES<span>Bluetooth BMS</span></a></div></details>
@@ -72,7 +79,7 @@ export function footer(c: Ctx): string {
   return `<footer class="ftr">
   <div class="container">
     <div class="ftr-top">
-      <div class="ftr-brand"><img src="${r}img/brand/revolt-logo-light.webp" alt="REVOLT Lithium Energy Solutions" width="888" height="304" loading="lazy">
+      <div class="ftr-brand"><a href="${c.home ? '#top' : r}" class="ftr-logo" aria-label="REVOLT LiFePO4 Batteries · Made in India, home">${brandmark()}</a>
         <p>Revolt Lithium Energy Solutions designs and builds LiFePO4 batteries in Muzaffarnagar, Uttar Pradesh, for e-rickshaws, electric two-wheelers, inverters and solar storage.</p>
         <div class="ftr-brands"><a href="${r}livgreen/" aria-label="Livgreen"><img src="${r}img/brand/livgreen-logo-light.webp" alt="Livgreen" width="706" height="465" loading="lazy"></a><a href="${r}redtuff/" aria-label="Redtuff"><img src="${r}img/brand/redtuff-logo-light.webp" alt="Redtuff" width="785" height="352" loading="lazy"></a></div>
         ${soc.length ? `<div class="social">${soc.map(([k, n, i]) => `<a href="${s[k]}" target="_blank" rel="noopener" aria-label="${n}">${i}</a>`).join('')}</div>` : ''}

@@ -56,9 +56,6 @@ window.REVOLT_MODELS = {
   'lg-5112': { brand: 'Livgreen', code: 'LG 51.2V 105Ah', kind: 'E-Rickshaw Battery', vehicle: 'rickshaw', v: 51.2, ah: 105, kwh: 5.376, warranty: 36,
     size: [0.6, 0.34, 0.4], face: [0.5, 0.28], case: 'lime', handles: 'ends', cells: 16,
     photo: 'img/livgreen-e-rickshaw-51v-105ah.webp', fullSpec: true },
-  'lg-96105': { brand: 'Livgreen', brandText: 'LIVGREEN', code: 'LG 96V 105Ah', kind: 'High-voltage EV battery', vehicle: 'rickshaw', v: 96, ah: 105, kwh: 10.08, warranty: 36,
-    size: [0.7, 0.58, 0.34], face: [0.42, 0.24], faceY: 0.1, finish: 'engraved', case: 'black', handles: 'four', display: true, cells: 30,
-    photo: 'img/livgreen-96v-105ah.webp', note: 'For e-loaders, fleet and custom high-voltage EVs. Application check on call.' },
   'lg-4830': { brand: 'Livgreen', brandText: 'LIVGREEN', code: 'LG-4830', kind: 'E-Vehicle Battery', vehicle: 'twowheeler', v: 48, ah: 30, kwh: 1.44, warranty: 36,
     size: [0.26, 0.33, 0.18], face: [0.22, 0.24], finish: 'engraved', handles: 'top', cable: true, cells: 15,
     photo: 'img/livgreen-lg-4830-48v-30ah.webp' },
@@ -95,5 +92,8 @@ window.REVOLT_MODELS = {
     photo: 'img/livgreen-inverter-25v-105ah.webp', alt: 'img/livgreen-inverter-white.webp', note: 'For 24V home and office inverters (about 1.5–2 kVA).' },
   'lg-5040': { brand: 'Livgreen', code: 'LG-5.040KWH', kind: 'Inverter Battery', vehicle: 'inverter', v: 48, ah: 105, kwh: 5.04, warranty: 60,
     size: [0.42, 0.74, 0.22], face: [0.34, 0.5], faceY: -0.06, case: 'white', display: true, displayY: 0.3, cells: 15,
-    photo: 'img/livgreen-inverter-48v-105ah.webp', note: 'For 48V inverters and solar hybrid systems (about 3–5 kVA). LCD shows pack info and status.' }
+    photo: 'img/livgreen-inverter-48v-105ah.webp', note: 'For 48V inverters and solar hybrid systems (about 3–5 kVA). LCD shows pack info and status.' },
+  'lg-96105': { brand: 'Livgreen', brandText: 'LIVGREEN', code: 'LG 96V 105Ah', kind: 'Solar & Energy Storage Battery', vehicle: 'inverter', v: 96, ah: 105, kwh: 10.08, warranty: 36,
+    size: [0.7, 0.58, 0.34], face: [0.42, 0.24], faceY: 0.1, finish: 'engraved', case: 'black', handles: 'four', display: true, cells: 30,
+    photo: 'img/livgreen-96v-105ah.webp', note: 'For high-voltage solar inverters and energy storage. Application check on call.' },
 };
