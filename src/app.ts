@@ -340,11 +340,11 @@ qf.addEventListener('submit', async e => {
 {
   const TOWNS: [string, number, number][] = [['Saharanpur', 250, 52], ['Roorkee', 400, 62], ['Shamli', 112, 168], ['Muzaffarnagar', 268, 178], ['Bijnor', 470, 170], ['Khatauli', 262, 262], ['Baghpat', 104, 330], ['Meerut', 268, 340]];
   const pts = (window.REVOLT_CONFIG.salesPoints || []) as { name: string; type: string; city: string; address: string; phone: string; maps: string }[];
-  const svg = `<svg viewBox="0 0 560 400" role="img" aria-label="Service area around Muzaffarnagar"><defs><radialGradient id="glow"><stop offset="0" stop-color="#F2B035" stop-opacity=".35"/><stop offset="1" stop-color="#F2B035" stop-opacity="0"/></radialGradient></defs>
-    <path d="M60 30 C 180 10, 420 20, 520 70 C 540 160, 520 300, 470 370 C 330 395, 170 392, 60 360 C 30 260, 35 120, 60 30z" fill="#12301F" stroke="#2F5E45" stroke-dasharray="4 6"/>
+  const svg = `<svg viewBox="0 0 560 400" role="img" aria-label="Service area around Muzaffarnagar"><defs><radialGradient id="glow"><stop offset="0" stop-color="#FFC629" stop-opacity=".35"/><stop offset="1" stop-color="#FFC629" stop-opacity="0"/></radialGradient></defs>
+    <path d="M60 30 C 180 10, 420 20, 520 70 C 540 160, 520 300, 470 370 C 330 395, 170 392, 60 360 C 30 260, 35 120, 60 30z" fill="#1A1E24" stroke="#353A42" stroke-dasharray="4 6"/>
     <circle cx="268" cy="178" r="140" fill="url(#glow)"/>
     <path d="M250 52 L268 178 L268 340 M112 168 L268 178 L470 170 M400 62 L268 178 M104 330 L268 262" stroke="#2F5A93" stroke-width="1.5" fill="none"/>
-    ${TOWNS.map(([n, x, y]) => `<g class="town${n === 'Muzaffarnagar' ? ' hq' : ''}" data-town="${n}" tabindex="0" role="button" aria-label="${n}"><circle cx="${x}" cy="${y}" r="${n === 'Muzaffarnagar' ? 9 : 6}"/>${n === 'Muzaffarnagar' ? `<circle cx="${x}" cy="${y}" r="16" fill="none" stroke="#F2B035" class="pulse"/>` : ''}<text x="${x + 14}" y="${y + 5}">${n}</text></g>`).join('')}
+    ${TOWNS.map(([n, x, y]) => `<g class="town${n === 'Muzaffarnagar' ? ' hq' : ''}" data-town="${n}" tabindex="0" role="button" aria-label="${n}"><circle cx="${x}" cy="${y}" r="${n === 'Muzaffarnagar' ? 9 : 6}"/>${n === 'Muzaffarnagar' ? `<circle cx="${x}" cy="${y}" r="16" fill="none" stroke="#FFC629" class="pulse"/>` : ''}<text x="${x + 14}" y="${y + 5}">${n}</text></g>`).join('')}
   </svg>`;
   $('#d-map').innerHTML = svg;
   $('#d-towns').innerHTML = TOWNS.map(([n]) => `<option value="${n}">`).join('');

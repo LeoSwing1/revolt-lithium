@@ -34,10 +34,16 @@ Events: `generate_lead` (quote / dealer), `click_call`, `click_whatsapp`, `click
 The form shows success **only** when the API answers `ok: true`. Anything else shows a one-tap WhatsApp message with the same details, plus both phone numbers, so a lead is never lost and the visitor is never told something was sent when it wasn't.
 
 ## Design system (`css/site.css`)
-Forest night `#0C1F17`, forest `#12301F`, ivory `#F7F6F1`, amber `#F2B035` (accent; deep amber `#8A5A0B` for small text on light backgrounds), graphite `#1E2622`, soft grey `#ECEDE6`. Type: Archivo (display, variable width) + Figtree (text), self-hosted. Light and dark sections alternate. Motion is limited to one hero carousel and section reveals, and switches off with `prefers-reduced-motion`. The old navy + lime tokens keep their variable names (`--midnight`, `--lime`, …) so components did not need renaming.
+"Daylight Volt": paper `#F7F7F4` / white surfaces, ink `#111418`, graphite `#1A1E24` for dark bands, volt yellow `#FFC629` accent (dark gold `#7A5900` for small text on light backgrounds), mute `#5D6168`. Type: Archivo (display, variable width) + Figtree (text), self-hosted. Light hero and header; calculators, brands and footer are graphite bands. Token names (`--midnight`, `--lime`, …) are kept from earlier versions so components did not need renaming.
 
-### Logo
-Trust-shield mark (amber shield, bolt) + REVOLT wordmark + tagline "LiFePO4 Batteries · Made in India". Inline SVG lives in `scripts/partials.ts` (`MARK`, `brandmark()`), so header, drawer, footer and dropdown always match. Files: `favicon.svg`, `img/icon-512.png` (app icon, WhatsApp/GBP profile picture), `img/brand/revolt-lockup-dark.png` (light backgrounds, also the schema logo), `img/brand/revolt-lockup-light.png` (dark backgrounds, used in emails), `img/og.jpg` (share image).
+### Logo (final: "Charge-gauge O")
+REVOLT wordmark whose O is a battery charge gauge (80% yellow arc) with a bolt, tagline "LiFePO4 BATTERIES · MADE IN INDIA". Inline SVG lives in `scripts/partials.ts` (`MARK`, `brandmark()`), so header, drawer, footer and dropdown always match. Files: `favicon.svg`, `img/icon-512.png` (app icon, WhatsApp/GBP profile picture), `img/brand/revolt-lockup-dark.png` (light backgrounds, schema logo), `img/brand/revolt-lockup-light.png` (dark backgrounds, used in emails), `img/og.jpg` (share image).
+
+### Loading screen
+`BOOT` in `scripts/partials.ts` + "Boot screen" block in `site.css`: the bolt flickers on like a power-up, the gauge charges with a travelling spark and small electric arcs, REVOLT fades up, then the whole screen fades into the site (≈2.2 s). Pure CSS timeline, so it ends by itself even without JavaScript; shown once per browser session; skipped for users with reduced-motion turned on.
+
+### Performance (60 fps)
+Only transform/opacity animate during scrolling; no backdrop blur on the sticky header, mobile dock or chips; product images carry a baked shadow instead of CSS filters; decorative animations (hero ring, BMS diagram) pause when off-screen via `[data-anim]` + IntersectionObserver.
 
 ### Product images
 `img/a/` holds the raw cutouts; `scripts/enhance-images.py` cleans them (alpha edge, tone, sharpen) and frames each on a 1000×750 canvas with a soft floor shadow into `img/c/<id>.webp` + `-400` thumbnails. Product pages use `img/p/<id>-600|1200.(webp|avif)`, generated from `img/c`. For new photos: drop the transparent cutout in `img/a/<id>.webp`, run the script, then regenerate `img/p`. Best results come from a proper product shoot (white sweep, front-on, even light).

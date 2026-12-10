@@ -162,6 +162,12 @@ function initFab() {
   fab.classList.add('hide');
 }
 
+/** pause decorative CSS animations while their element is off-screen (keeps scrolling at 60 fps on low-end phones) */
+function initAnimGate() {
+  const els = $$('[data-anim]'); if (!els.length || !('IntersectionObserver' in window)) return;
+  const io = new IntersectionObserver(es => es.forEach(e => e.target.classList.toggle('anim-off', !e.isIntersecting)), { rootMargin: '80px' });
+  els.forEach(el => { el.classList.add('anim-off'); io.observe(el); });
+}
 export function initCommon(): void {
   // consent
   const box = $('#consent'); const choice = store.get('consent');
@@ -177,5 +183,5 @@ export function initCommon(): void {
   $$<HTMLAnchorElement>('a[href^="https://wa.me/"]').forEach(a => { if (!a.href.includes('?text=')) a.href = waLink(waHello); });
   const r = CFG.business.googleReviewUrl; if (r) { $$<HTMLAnchorElement>('[data-review]').forEach(a => { a.href = r; a.hidden = false; }); $$('[data-review-li]').forEach(li => li.hidden = false); }
   const yr = $('#yr'); if (yr) yr.textContent = String(new Date().getFullYear());
-  initHeader(); initReveal(); initFab(); initTurnstile();
+  initHeader(); initReveal(); initFab(); initTurnstile(); initAnimGate();
 }

@@ -20,15 +20,24 @@ const groups = (c: Ctx) => ([
 ] as const).map(([name, key, path]) => ({ name, key, path, ids: Object.keys(c.models).filter(id => c.models[id].vehicle === key) }));
 const a = (c: Ctx, hash: string) => (c.home ? '' : c.rel) + hash;   // section anchors resolve to the homepage from sub-pages
 
-export const MARK = '<svg class="bm-ico" viewBox="0 0 96 108" aria-hidden="true" focusable="false"><path d="M48 3 90 17v34c0 27-18 45-42 54C24 96 6 78 6 51V17z" class="bm-cap"/><path d="M48 13 80 24v27c0 21-13 36-32 44C29 87 16 72 16 51V24z" class="bm-body"/><path d="M53 26 33 58h13l-5 25 22-35H50z" class="bm-bolt"/></svg>';
-export const brandmark = (tag = true) => `<span class="bm">${MARK}<span class="bm-t"><b>REVOLT</b>${tag ? '<small>LiFePO4 Batteries · Made in India</small>' : ''}</span></span>`;
+export const MARK = '<svg class="bm-o" viewBox="0 0 80 80" aria-hidden="true" focusable="false"><circle cx="40" cy="40" r="31" class="bm-track"/><circle cx="40" cy="40" r="31" class="bm-arc" pathLength="100"/><path d="M45 17 29.5 43H40l-4 20 16.5-27H42z" class="bm-bolt"/></svg>';
+export const brandmark = (tag = true) => `<span class="bm"><span class="bm-w" aria-hidden="true">REV${MARK}LT</span><span class="vh">REVOLT</span>${tag ? '<small>LiFePO4 BATTERIES · MADE IN INDIA</small>' : ''}</span>`;
 
+export const BOOT = `<div id="boot" aria-hidden="true"><div class="boot-in">
+<svg class="boot-o" viewBox="0 0 120 120"><defs><radialGradient id="bg-glow"><stop offset="0" stop-color="#FFE38A" stop-opacity=".9"/><stop offset="1" stop-color="#FFC629" stop-opacity="0"/></radialGradient></defs>
+<circle class="boot-halo" cx="60" cy="60" r="58" fill="url(#bg-glow)"/>
+<circle class="boot-track" cx="60" cy="60" r="44"/><circle class="boot-arc" cx="60" cy="60" r="44" pathLength="100"/>
+<g class="boot-spin"><circle cx="60" cy="16" r="4.5" class="boot-dot"/></g>
+<g class="boot-zap"><path d="M14 40l8 4-5 3 9 5"/><path d="M106 34l-9 5 6 2-10 6"/><path d="M18 88l9-3-3 6 10-2"/><path d="M100 92l-8-5 1 6-9-4"/></g>
+<path class="boot-bolt" d="M67.5 25.5 44.25 64.5H60l-6 30 24.75-40.5H63z"/></svg>
+<div class="boot-word">REVOLT</div><div class="boot-tag">LiFePO4 BATTERIES · MADE IN INDIA</div></div></div>
+<script>(function(){var b=document.getElementById('boot'),d=document.documentElement;try{if(sessionStorage.getItem('rv-boot')||matchMedia('(prefers-reduced-motion: reduce)').matches){b.parentNode.removeChild(b);return}sessionStorage.setItem('rv-boot','1')}catch(e){}d.classList.add('booting');setTimeout(function(){d.classList.remove('booting')},1750);setTimeout(function(){b.parentNode&&b.parentNode.removeChild(b)},2400)})();</script>`;
 export function header(c: Ctx): string {
   const r = c.rel, g = groups(c), M = c.models;
   const mega = g.map(x => `<div><p class="h4">${x.name}</p>${x.ids.map(id => `<a href="${r}batteries/${c.slug(id)}/"><b style="font-weight:600">${M[id].brand} ${M[id].code}</b><span>${M[id].v}V ${M[id].ah}Ah</span></a>`).join('')}<a href="${r}${x.path}" class="link" style="text-decoration:none">All ${x.name.toLowerCase()} batteries</a></div>`).join('');
-  return `<header class="hdr" id="hdr">
+  return `${BOOT}<header class="hdr" id="hdr">
   <div class="container">
-    <a class="logo" href="${c.home ? '#top' : r}" aria-label="REVOLT LiFePO4 Batteries · Made in India, home">${brandmark()}</a>
+    <a class="logo" href="${c.home ? '#top' : r}">${brandmark()}</a>
     <nav aria-label="Main"><ul class="nav">
       <li><button class="nav-a" type="button" aria-expanded="false" aria-controls="dd-brands" data-i18n="brands">Our Brands ${ic.chev}</button>
         <div class="dd" id="dd-brands">
@@ -79,7 +88,7 @@ export function footer(c: Ctx): string {
   return `<footer class="ftr">
   <div class="container">
     <div class="ftr-top">
-      <div class="ftr-brand"><a href="${c.home ? '#top' : r}" class="ftr-logo" aria-label="REVOLT LiFePO4 Batteries · Made in India, home">${brandmark()}</a>
+      <div class="ftr-brand"><a href="${c.home ? '#top' : r}" class="ftr-logo">${brandmark()}</a>
         <p>Revolt Lithium Energy Solutions designs and builds LiFePO4 batteries in Muzaffarnagar, Uttar Pradesh, for e-rickshaws, electric two-wheelers, inverters and solar storage.</p>
         <div class="ftr-brands"><a href="${r}livgreen/" aria-label="Livgreen"><img src="${r}img/brand/livgreen-logo-light.webp" alt="Livgreen" width="706" height="465" loading="lazy"></a><a href="${r}redtuff/" aria-label="Redtuff"><img src="${r}img/brand/redtuff-logo-light.webp" alt="Redtuff" width="785" height="352" loading="lazy"></a></div>
         ${soc.length ? `<div class="social">${soc.map(([k, n, i]) => `<a href="${s[k]}" target="_blank" rel="noopener" aria-label="${n}">${i}</a>`).join('')}</div>` : ''}

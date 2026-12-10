@@ -73,7 +73,7 @@ function shell(o: { path: string; title: string; desc: string; body: string; sch
 <title>${esc(o.title)}</title>
 <meta name="description" content="${esc(o.desc)}">
 <link rel="canonical" href="${url}"><link rel="alternate" hreflang="en-IN" href="${url}"><link rel="alternate" hreflang="x-default" href="${url}">
-<meta name="robots" content="${o.noindex ? 'noindex,follow' : 'index,follow,max-image-preview:large'}"><meta name="theme-color" content="#0C1F17">
+<meta name="robots" content="${o.noindex ? 'noindex,follow' : 'index,follow,max-image-preview:large'}"><meta name="theme-color" content="#111418">
 <meta name="geo.region" content="IN-UP"><meta name="geo.placename" content="Muzaffarnagar">
 ${verifyMeta(CFG)}
 <meta property="og:type" content="${o.product ? 'product' : 'website'}"><meta property="og:site_name" content="REVOLT Lithium Energy Solutions">
