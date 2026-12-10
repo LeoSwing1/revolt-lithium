@@ -29,15 +29,15 @@ const CAT = {
   rickshaw: { path: 'e-rickshaw-battery', name: 'E-Rickshaw Batteries', h1: 'Lithium e-rickshaw battery, 51.2V 105Ah LiFePO4',
     title: 'Lithium E-Rickshaw Battery 51.2V 105Ah in Muzaffarnagar | Livgreen & Redtuff',
     desc: 'LiFePO4 e-rickshaw battery 51.2V 105Ah (5.376 kWh), 44 kg, 4–5 hr charge, 36-month warranty. Livgreen and Redtuff by Revolt Lithium, Muzaffarnagar. Call 97560 73477.',
-    lede: 'One 44 kg LiFePO4 pack replaces a 4 × 12V lead-acid set, charges in 4–5 hours and carries a 36-month warranty. Made in Muzaffarnagar under the Livgreen and Redtuff brands.' },
+    lede: 'One 44 kg LiFePO4 pack replaces a 4 × 12V lead-acid set, charges in 4–5 hours and carries a 36-month warranty. Made in India, in Muzaffarnagar, under the Livgreen and Redtuff brands.' },
   twowheeler: { path: 'e-scooter-battery', name: 'E-Scooter Batteries', h1: 'Lithium e-scooter battery, 48V, 60V and 72V',
     title: 'Lithium E-Scooter Battery 48V, 60V, 72V 30Ah LiFePO4 | Livgreen, Redtuff, Revolt',
     desc: 'LiFePO4 batteries for electric scooters and e-bikes: 48V 30Ah, 60V 30Ah, 60V 32Ah, 72V 30Ah with smart BMS and 36-month warranty. Revolt Lithium, Muzaffarnagar.',
     lede: 'Match your scooter\'s voltage and get a lighter battery with more range per charge. Every pack has a smart BMS, an Anderson-type connector and a 36-month warranty.' },
-  inverter: { path: 'lithium-inverter-battery', name: 'Inverter & Solar Batteries', h1: 'Lithium inverter and solar battery, 12.8V to 48V',
-    title: 'Lithium Inverter Battery 12.8V, 25.6V, 48V 105Ah LiFePO4 | 60-Month Warranty',
-    desc: 'LiFePO4 inverter and solar batteries: 1.344, 2.688 and 5.040 kWh, 105Ah, zero maintenance, 60-month warranty. Livgreen and Redtuff by Revolt Lithium, Muzaffarnagar.',
-    lede: 'Maintenance-free LiFePO4 storage for home, office and solar inverters. No acid, no water top-up and a 60-month warranty.' }
+  inverter: { path: 'lithium-inverter-battery', name: 'Inverter & Solar Batteries', h1: 'Lithium inverter and solar battery, 12.8V to 96V',
+    title: 'Lithium Inverter & Solar Battery 12.8V–96V 105Ah LiFePO4 | Up to 60-Month Warranty',
+    desc: 'LiFePO4 inverter and solar batteries: 1.344, 2.688, 5.040 and 10.08 kWh, 105Ah, zero maintenance, up to 60-month warranty. Livgreen and Redtuff by Revolt Lithium, Muzaffarnagar.',
+    lede: 'Maintenance-free LiFePO4 storage for home, office and solar inverters. No acid, no water top-up and a warranty of up to 60 months.' }
 } as const;
 const BRAND = {
   livgreen: { name: 'Livgreen', tag: 'Powering the future with advanced technology', title: 'Livgreen Lithium Battery — E-Rickshaw, E-Scooter & Inverter LiFePO4',
@@ -51,7 +51,8 @@ const BRAND = {
 // css/site.css is hand-written (design system); nothing is generated here.
 
 const pic = (id: string, alt: string, rel: string, sizes = '(max-width: 900px) 92vw, 600px', eager = false) => `<picture><source type="image/avif" srcset="${rel}img/p/${id}-600.avif 600w, ${rel}img/p/${id}-1200.avif 1200w" sizes="${sizes}"><img src="${rel}img/p/${id}-1200.webp" srcset="${rel}img/p/${id}-600.webp 600w, ${rel}img/p/${id}-1200.webp 1200w" sizes="${sizes}" alt="${esc(alt)}" width="1200" height="900" ${eager ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async"></picture>`;
-const card = (id: string, rel: string) => { const m = MODELS[id], u = `${rel}batteries/${slug(id)}/`; return `<li class="card" data-brand="${m.brand}"><a class="pic fx" href="${u}" tabindex="-1" aria-hidden="true">${pic(id, `${label(m)} ${m.v}V ${m.ah}Ah`, rel, '(max-width: 620px) 92vw, 380px')}<span class="bt ${m.brand}">${m.brand}</span><span class="seal"><b>${m.warranty}</b>months<br>warranty</span></a>
+const full = (m: any) => { const l = label(m); return l.includes(`${m.v}V`) ? l : `${l} ${m.v}V ${m.ah}Ah`; };
+const card = (id: string, rel: string) => { const m = MODELS[id], u = `${rel}batteries/${slug(id)}/`; return `<li class="card" data-brand="${m.brand}"><a class="pic fx" href="${u}" tabindex="-1" aria-hidden="true">${pic(id, `${full(m)}`, rel, '(max-width: 620px) 92vw, 380px')}<span class="bt ${m.brand}">${m.brand}</span><span class="seal"><b>${m.warranty}</b>months<br>warranty</span></a>
   <div class="card-b"><h3><a href="${u}">${esc(m.code)}</a></h3><ul class="pills"><li><b>${m.v}</b> V</li><li><b>${m.ah}</b> Ah</li><li><b>${m.kwh}</b> kWh</li></ul>
   <p class="perf"><b>${m.vehicle === 'inverter' ? '≈' + backup(m) + ' hr' : '≈' + range(m) + ' km'}</b> ${m.vehicle === 'inverter' ? 'backup at 500 W' : 'range per charge'}</p></div>
   <div class="card-act"><a class="btn btn--ghost btn--sm" href="${u}">Details</a><a class="btn btn--lime btn--sm" href="${rel}?model=${id}#quote">Get quote</a></div></li>`; };
@@ -72,7 +73,7 @@ function shell(o: { path: string; title: string; desc: string; body: string; sch
 <title>${esc(o.title)}</title>
 <meta name="description" content="${esc(o.desc)}">
 <link rel="canonical" href="${url}"><link rel="alternate" hreflang="en-IN" href="${url}"><link rel="alternate" hreflang="x-default" href="${url}">
-<meta name="robots" content="${o.noindex ? 'noindex,follow' : 'index,follow,max-image-preview:large'}"><meta name="theme-color" content="#0B1D36">
+<meta name="robots" content="${o.noindex ? 'noindex,follow' : 'index,follow,max-image-preview:large'}"><meta name="theme-color" content="#111418">
 <meta name="geo.region" content="IN-UP"><meta name="geo.placename" content="Muzaffarnagar">
 ${verifyMeta(CFG)}
 <meta property="og:type" content="${o.product ? 'product' : 'website'}"><meta property="og:site_name" content="REVOLT Lithium Energy Solutions">
@@ -109,7 +110,7 @@ for (const id of ids) {
   const m = MODELS[id], cat = CAT[m.vehicle], path = `/batteries/${slug(id)}/`, rel = '../../';
   const isInv = m.vehicle === 'inverter';
   const perf = isInv ? `about ${backup(m)} hours at a 500 W load and ${backup(m, 1000)} hours at 1000 W` : `about ${range(m)} km per charge on a level road`;
-  const use = m.vehicle === 'rickshaw' ? (m.note ? 'e-rickshaws, e-loaders and fleet EVs' : 'e-rickshaws') : m.vehicle === 'twowheeler' ? `${m.v}V electric scooters, e-bikes and mopeds` : `${m.v === 12.8 ? '12V' : m.v === 25.6 ? '24V' : '48V'} home, office and solar inverters`;
+  const use = m.vehicle === 'rickshaw' ? 'e-rickshaws' : m.vehicle === 'twowheeler' ? `${m.v}V electric scooters, e-bikes and mopeds` : (m.v >= 96 ? `${m.v}V high-voltage solar inverters and energy storage` : `${m.v === 12.8 ? '12V' : m.v === 25.6 ? '24V' : '48V'} home, office and solar inverters`);
   const lede = `The ${label(m)} is a ${m.v}V ${m.ah}Ah lithium ferrophosphate (LiFePO4) battery with ${m.kwh} kWh of energy, built by Revolt Lithium Energy Solutions in Muzaffarnagar for ${use}. It gives ${perf}, has a smart BMS with six protections and carries a ${m.warranty}-month warranty.`;
   const rows: [string, string][] = [['Brand', m.brand], ['Model', m.code], ['Chemistry', 'Lithium ferrophosphate (LiFePO4)'], ['Nominal voltage', `${m.v} V`], ['Capacity', `${m.ah} Ah`], ['Energy', `${m.kwh} kWh`],
     [isInv ? 'Backup' : 'Approx. range', isInv ? `${backup(m)} hr at 500 W, ${backup(m, 1000)} hr at 1000 W` : `${range(m)} km per charge`], ['Warranty', `${m.warranty} months`], ['BMS protections', PROT.join(', ')], ['Casing', 'Steel (MS sheet metal)']];
@@ -125,18 +126,18 @@ for (const id of ids) {
     [`Is the ${label(m)} safe?`, 'Yes. LiFePO4 cells are thermally stable and spill proof, and the BMS protects against over-voltage, over-discharge, short circuit and high temperature.']
   ];
   const related = ids.filter(x => x !== id && MODELS[x].vehicle === m.vehicle).slice(0, 3);
-  const desc = `${label(m)} ${m.v}V ${m.ah}Ah LiFePO4 ${m.kind.toLowerCase()}: ${m.kwh} kWh, ${isInv ? backup(m) + ' hr backup at 500 W' : '≈' + range(m) + ' km range'}, smart BMS, ${m.warranty}-month warranty. Revolt Lithium, Muzaffarnagar.`;
+  const desc = `${full(m)} LiFePO4 ${m.kind.toLowerCase()}: ${m.kwh} kWh, ${isInv ? backup(m) + ' hr backup at 500 W' : '≈' + range(m) + ' km range'}, smart BMS, ${m.warranty}-month warranty. Revolt Lithium, Muzaffarnagar.`;
   const crumbs: [string, string][] = [['Home', '/'], [cat.name, `/${cat.path}/`], [label(m), path]];
   const body = `${crumbsHtml(crumbs, rel)}
 <section class="container phero">
-  <div class="shot fx">${pic(id, `${label(m)} ${m.v}V ${m.ah}Ah LiFePO4 ${m.kind}`, rel, '(max-width: 900px) 92vw, 640px', true)}<span class="seal"><b>${m.warranty}</b>months<br>warranty</span></div>
+  <div class="shot fx">${pic(id, `${full(m)} LiFePO4 ${m.kind}`, rel, '(max-width: 900px) 92vw, 640px', true)}<span class="seal"><b>${m.warranty}</b>months<br>warranty</span></div>
   <div>
     <img src="${rel}img/brand/${m.brand.toLowerCase()}-logo-dark.webp" alt="${m.brand}" width="400" height="160" style="height:44px;width:auto;margin-bottom:16px">
-    <h1>${esc(label(m))} ${m.v}V ${m.ah}Ah ${esc(m.kind.replace('E-Vehicle', 'E-Scooter'))}</h1>
+    <h1>${esc(full(m))} ${esc(m.kind.replace('E-Vehicle', 'E-Scooter'))}</h1>
     <ul class="pills"><li><b>${m.v}</b> V</li><li><b>${m.ah}</b> Ah</li><li><b>${m.kwh}</b> kWh</li><li><b>LiFePO4</b></li><li><b>${m.warranty}</b> months warranty</li></ul>
     <p class="lede">${esc(lede)}</p>
     ${m.note ? `<p class="note">${esc(m.note)}</p>` : ''}
-    <div class="row"><a class="btn btn--lime" href="${rel}?model=${id}#quote" data-track="cta_quote">Get a quotation</a><a class="btn btn--ghost" href="https://wa.me/${CFG.business.whatsapp}?text=${encodeURIComponent(`Namaste, ${label(m)} ${m.v}V ${m.ah}Ah ki price batayein.`)}" target="_blank" rel="noopener" data-track="whatsapp">WhatsApp for price</a><a class="btn btn--ghost" href="tel:+919756073477" data-track="call">Call 97560 73477</a></div>
+    <div class="row"><a class="btn btn--lime" href="${rel}?model=${id}#quote" data-track="cta_quote">Get a quotation</a><a class="btn btn--ghost" href="https://wa.me/${CFG.business.whatsapp}?text=${encodeURIComponent(`Namaste, ${full(m)} ki price batayein.`)}" target="_blank" rel="noopener" data-track="whatsapp">WhatsApp for price</a><a class="btn btn--ghost" href="tel:+919756073477" data-track="call">Call 97560 73477</a></div>
     <figure class="real" style="margin-top:20px"><img src="${rel}${m.photo}" alt="Actual photo of ${esc(label(m))}" loading="lazy" width="84" height="64"><figcaption>Actual product photo from our assembly floor</figcaption></figure>
   </div>
 </section>
@@ -148,12 +149,12 @@ for (const id of ids) {
 ${related.length ? `<section class="sec"><div class="container"><h2 style="margin-bottom:28px">Related batteries</h2><ul class="cards">${related.map(r => card(r, rel)).join('')}</ul></div></section>` : ''}
 <div class="container"><div class="cta-band"><h2>Get the ${esc(m.code)} quotation on email</h2><a class="btn btn--lime" href="${rel}?model=${id}#quote">Request quotation</a></div></div>`;
   const schema = [
-    { '@context': 'https://schema.org', '@type': 'Product', name: `${label(m)} ${m.v}V ${m.ah}Ah LiFePO4 ${m.kind}`, sku: m.code, mpn: m.code, brand: { '@type': 'Brand', name: m.brand },
+    { '@context': 'https://schema.org', '@type': 'Product', name: `${full(m)} LiFePO4 ${m.kind}`, sku: m.code, mpn: m.code, brand: { '@type': 'Brand', name: m.brand },
       manufacturer: { '@type': 'Organization', name: 'Revolt Lithium Energy Solutions', ...ORG }, category: cat.name, description: lede,
       image: [`${SITE}/img/p/${id}-1200.webp`, `${SITE}/${m.photo}`], url: SITE + path,
       additionalProperty: [['Nominal voltage', `${m.v} V`], ['Capacity', `${m.ah} Ah`], ['Energy', `${m.kwh} kWh`], ['Chemistry', 'LiFePO4'], ['Warranty', `${m.warranty} months`]].map(([n, v]) => ({ '@type': 'PropertyValue', name: n, value: v })) },
     crumbsLd(crumbs), faqLd(faqs)];
-  write(path, shell({ path, title: `${label(m)} ${m.v}V ${m.ah}Ah ${m.kind.replace('E-Vehicle', 'E-Scooter')} | ${m.warranty}-Month Warranty`, desc, body, schema, og: `${SITE}/img/p/${id}-1200.webp`, product: id }));
+  write(path, shell({ path, title: `${full(m)} ${m.kind.replace('E-Vehicle', 'E-Scooter')} | ${m.warranty}-Month Warranty`, desc, body, schema, og: `${SITE}/img/p/${id}-1200.webp`, product: id }));
   sitemap.push([path, '0.8']);
 }
 
@@ -163,7 +164,7 @@ const catFaq = {
              ['How long does an e-rickshaw lithium battery last?', 'LFP cells are built for years of daily cycling, and every pack carries a 36-month warranty. A lead-acid set usually needs replacing every 12–15 months in daily use.']],
   twowheeler: [['How do I choose the right scooter battery?', 'Match your scooter\'s system voltage (48V, 60V or 72V), then choose capacity for range. 30Ah gives roughly 45–70 km depending on voltage.'],
                ['Will a lithium battery fit my existing scooter?', 'Most 48V, 60V and 72V scooters accept our packs with an Anderson-type connector. Send your scooter model and we confirm fit and charger.']],
-  inverter: [['Can I use a lithium battery with my existing inverter?', 'Yes, with the matching system voltage: 12.8V for 12V inverters, 25.6V for 24V and 48V for 48V/solar hybrid systems. Set the inverter to lithium or a suitable charging profile.'],
+  inverter: [['Can I use a lithium battery with my existing inverter?', 'Yes, with the matching system voltage: 12.8V for 12V inverters, 25.6V for 24V, 48V for 48V/solar hybrid systems and 96V for high-voltage solar storage. Set the inverter to lithium or a suitable charging profile.'],
              ['How much backup will I get?', 'At 500 W the 1.344 kWh battery gives about 2.2 hours, the 2.688 kWh about 4.5 hours and the 5.040 kWh about 8.3 hours.']]
 } as Record<string, [string, string][]>;
 for (const [k, c] of Object.entries(CAT)) {
@@ -225,7 +226,7 @@ for (const g of G) {
   const H = JSON.parse(readFileSync('scripts/home-ld.json', 'utf8'));
   const sameAs = Object.values(CFG.social || {}).filter(Boolean);
   for (const n of H.graph['@graph']) {
-    if (n['@type'] === 'Organization') { n.logo = `${SITE}/img/brand/revolt-logo-dark.webp`; n.name = 'Revolt Lithium Energy Solutions'; if (sameAs.length) n.sameAs = sameAs; else delete n.sameAs; }
+    if (n['@type'] === 'Organization') { n.logo = `${SITE}/img/brand/revolt-lockup-dark.png`; n.name = 'Revolt Lithium Energy Solutions'; if (sameAs.length) n.sameAs = sameAs; else delete n.sameAs; }
   }
   const faq = H.faq.mainEntity.map((q: any) => [q.name, q.acceptedAnswer.text]) as [string, string][];
   const ctx = { rel: '', home: true, cfg: CFG, models: MODELS, slug };

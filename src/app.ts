@@ -14,12 +14,13 @@ const isInv = (m: BatteryModel) => m.vehicle === 'inverter';
 const rangeKm = (m: BatteryModel, soc = 1) => Math.max(0, Math.round((m.kwh * 1000 * 0.9 * soc) / WHKM[m.vehicle] / 5) * 5);
 const backupHr = (m: BatteryModel, soc = 1, watts = 500) => Math.round((m.kwh * 1000 * 0.9 * soc * 0.92) / watts * 10) / 10;
 const perf = (m: BatteryModel, soc = 1) => isInv(m) ? { v: `≈${backupHr(m, soc)} hr`, l: 'backup at 500 W' } : { v: `≈${rangeKm(m, soc)} km`, l: 'range per charge' };
-const useText = (m: BatteryModel) => m.vehicle === 'rickshaw' ? (m.note ? 'E-rickshaw, e-loader, fleet' : 'E-rickshaw') : m.vehicle === 'twowheeler' ? 'E-scooter, e-bike' : 'Home, office and solar inverters';
+const useText = (m: BatteryModel) => m.vehicle === 'rickshaw' ? 'E-rickshaw' : m.vehicle === 'twowheeler' ? 'E-scooter, e-bike' : (m.v >= 96 ? 'Solar & energy storage' : 'Home, office and solar inverters');
 const catName: Record<string, string> = { rickshaw: 'E-Rickshaw', twowheeler: 'E-2 Wheeler', inverter: 'Inverter & Solar' };
 const label = (m: BatteryModel) => `${m.brand} ${m.code}`;
 const pageUrl = (id: string) => `batteries/${(SLUGS as Record<string, string>)[id]}/`;
 const NO_ALPHA = new Set(['lg-5112']);                       // brochure artwork: framed studio image instead of a cut-out
-const cut = (id: string) => NO_ALPHA.has(id) ? `img/p/${id}-1200.webp` : `img/a/${id}.webp`;
+const cut = (id: string) => NO_ALPHA.has(id) ? `img/p/${id}-1200.webp` : `img/c/${id}.webp`;
+const thumb = (id: string) => NO_ALPHA.has(id) ? `img/p/${id}-600.webp` : `img/c/${id}-400.webp`;
 const logo = (b: string, tone: 'dark' | 'light') => `img/brand/${b.toLowerCase()}-logo-${tone}.webp`;
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -60,7 +61,7 @@ function renderList() {
   $('#pick-list').innerHTML = ids.filter(id => MODELS[id].vehicle === cat).map(id => {
     const m = MODELS[id];
     return `<button class="pick" type="button" role="option" data-pick="${id}" aria-selected="${id === sel}">
-      <img src="${cut(id)}" alt="" width="84" height="64" loading="lazy" decoding="async">
+      <img src="${thumb(id)}" alt="" width="84" height="64" loading="lazy" decoding="async">
       <span><span class="bt ${m.brand}">${m.brand}</span><b>${m.code}</b><small>${useText(m)}</small></span>
       <span class="v">${m.v} V<br>${m.ah} Ah</span></button>`;
   }).join('');
@@ -120,16 +121,42 @@ $$('[data-showbrand]').forEach(b => b.addEventListener('click', () => {
   selectModel(first); $('#batteries').scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' });
 }));
 
-/* ================= comparison table ================= */
-$('#cmp tbody').innerHTML = ids.map(id => {
+/* ================= product finder (filter + sort) ================= */
+const finder = $('#cmp');
+finder.innerHTML = ids.map((id, i) => {
   const m = MODELS[id];
-  return `<tr data-cat="${m.vehicle}"><td><a href="${pageUrl(id)}">${m.code}</a></td><td><span class="bt ${m.brand}">${m.brand}</span></td><td>${catName[m.vehicle]}</td><td>${m.v} V</td><td>${m.ah} Ah</td><td>${m.kwh} kWh</td><td>LiFePO4</td><td class="w">${m.warranty} months</td><td>${isInv(m) ? `≈${backupHr(m)} hr at 500 W` : `≈${rangeKm(m)} km`}</td></tr>`;
+  const perf = isInv(m) ? `<b>≈${backupHr(m)} hr</b> backup at 500 W` : `<b>≈${rangeKm(m)} km</b> per charge`;
+  return `<li class="fc" data-cat="${m.vehicle}" data-brand="${m.brand}" data-v="${m.v}" data-kwh="${m.kwh}" data-w="${m.warranty}" data-i="${i}">
+    <a class="fc-img ${m.brand}${NO_ALPHA.has(id) ? ' photo' : ''}" href="${pageUrl(id)}" tabindex="-1" aria-hidden="true"><img src="${cut(id)}" alt="""" loading="lazy" decoding="async" width="400" height="300"></a>
+    <div class="fc-b">
+      <div class="fc-top"><span class="bt ${m.brand}">${m.brand}</span><small>${catName[m.vehicle]}</small></div>
+      <h3><a href="${pageUrl(id)}">${m.code}</a></h3>
+      <dl class="fc-specs"><div><dt>Voltage</dt><dd>${m.v} V</dd></div><div><dt>Capacity</dt><dd>${m.ah} Ah</dd></div><div><dt>Energy</dt><dd>${m.kwh} kWh</dd></div></dl>
+      <p class="fc-perf">${perf}<span>${m.warranty} mo warranty</span></p>
+      <div class="fc-act"><a class="btn btn--sm" href="${pageUrl(id)}">Details</a><a class="btn btn--sm btn--lime" href="#quote" data-quote="${id}">Get quote</a></div>
+    </div></li>`;
 }).join('');
+const fState = { cat: 'all', brand: 'all', sort: '' };
+function applyFinder() {
+  const items = $$<HTMLLIElement>('#cmp .fc');
+  let shown = 0;
+  items.forEach(li => { const ok = (fState.cat === 'all' || li.dataset.cat === fState.cat) && (fState.brand === 'all' || li.dataset.brand === fState.brand); li.hidden = !ok; if (ok) shown++; });
+  const key = fState.sort as 'v' | 'kwh' | 'w' | '';
+  items.sort((a, b) => key ? (+b.dataset[key]! - +a.dataset[key]!) || (+a.dataset.i! - +b.dataset.i!) : +a.dataset.i! - +b.dataset.i!).forEach(li => finder.appendChild(li));
+  $('#cmp-count').textContent = shown ? `${shown} ${shown === 1 ? 'battery' : 'batteries'}` : 'No battery matches. Try another brand.';
+}
 $('#cmp-tabs').addEventListener('click', e => {
   const b = (e.target as Element).closest<HTMLElement>('[data-f]'); if (!b) return;
   $$('#cmp-tabs [role=tab]').forEach(x => { const on = x === b; x.setAttribute('aria-selected', String(on)); (x as HTMLButtonElement).tabIndex = on ? 0 : -1; });
-  $$<HTMLTableRowElement>('#cmp tbody tr').forEach(tr => tr.hidden = !(b.dataset.f === 'all' || tr.dataset.cat === b.dataset.f));
+  fState.cat = b.dataset.f!; applyFinder();
 });
+$('#brand-f').addEventListener('click', e => {
+  const b = (e.target as Element).closest<HTMLElement>('[data-b]'); if (!b) return;
+  $$('#brand-f [data-b]').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+  fState.brand = b.dataset.b!; applyFinder();
+});
+$<HTMLSelectElement>('#cmp-sort').addEventListener('change', e => { fState.sort = (e.target as HTMLSelectElement).value; applyFinder(); });
+applyFinder();
 
 /* ================= product overlay ================= */
 const dlg = $<HTMLDialogElement>('#dlg');
@@ -313,11 +340,11 @@ qf.addEventListener('submit', async e => {
 {
   const TOWNS: [string, number, number][] = [['Saharanpur', 250, 52], ['Roorkee', 400, 62], ['Shamli', 112, 168], ['Muzaffarnagar', 268, 178], ['Bijnor', 470, 170], ['Khatauli', 262, 262], ['Baghpat', 104, 330], ['Meerut', 268, 340]];
   const pts = (window.REVOLT_CONFIG.salesPoints || []) as { name: string; type: string; city: string; address: string; phone: string; maps: string }[];
-  const svg = `<svg viewBox="0 0 560 400" role="img" aria-label="Service area around Muzaffarnagar"><defs><radialGradient id="glow"><stop offset="0" stop-color="#A8D829" stop-opacity=".35"/><stop offset="1" stop-color="#A8D829" stop-opacity="0"/></radialGradient></defs>
-    <path d="M60 30 C 180 10, 420 20, 520 70 C 540 160, 520 300, 470 370 C 330 395, 170 392, 60 360 C 30 260, 35 120, 60 30z" fill="#102B50" stroke="#2A4D7F" stroke-dasharray="4 6"/>
+  const svg = `<svg viewBox="0 0 560 400" role="img" aria-label="Service area around Muzaffarnagar"><defs><radialGradient id="glow"><stop offset="0" stop-color="#FFC629" stop-opacity=".35"/><stop offset="1" stop-color="#FFC629" stop-opacity="0"/></radialGradient></defs>
+    <path d="M60 30 C 180 10, 420 20, 520 70 C 540 160, 520 300, 470 370 C 330 395, 170 392, 60 360 C 30 260, 35 120, 60 30z" fill="#1A1E24" stroke="#353A42" stroke-dasharray="4 6"/>
     <circle cx="268" cy="178" r="140" fill="url(#glow)"/>
     <path d="M250 52 L268 178 L268 340 M112 168 L268 178 L470 170 M400 62 L268 178 M104 330 L268 262" stroke="#2F5A93" stroke-width="1.5" fill="none"/>
-    ${TOWNS.map(([n, x, y]) => `<g class="town${n === 'Muzaffarnagar' ? ' hq' : ''}" data-town="${n}" tabindex="0" role="button" aria-label="${n}"><circle cx="${x}" cy="${y}" r="${n === 'Muzaffarnagar' ? 9 : 6}"/>${n === 'Muzaffarnagar' ? `<circle cx="${x}" cy="${y}" r="16" fill="none" stroke="#A8D829" class="pulse"/>` : ''}<text x="${x + 14}" y="${y + 5}">${n}</text></g>`).join('')}
+    ${TOWNS.map(([n, x, y]) => `<g class="town${n === 'Muzaffarnagar' ? ' hq' : ''}" data-town="${n}" tabindex="0" role="button" aria-label="${n}"><circle cx="${x}" cy="${y}" r="${n === 'Muzaffarnagar' ? 9 : 6}"/>${n === 'Muzaffarnagar' ? `<circle cx="${x}" cy="${y}" r="16" fill="none" stroke="#FFC629" class="pulse"/>` : ''}<text x="${x + 14}" y="${y + 5}">${n}</text></g>`).join('')}
   </svg>`;
   $('#d-map').innerHTML = svg;
   $('#d-towns').innerHTML = TOWNS.map(([n]) => `<option value="${n}">`).join('');

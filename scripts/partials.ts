@@ -20,18 +20,32 @@ const groups = (c: Ctx) => ([
 ] as const).map(([name, key, path]) => ({ name, key, path, ids: Object.keys(c.models).filter(id => c.models[id].vehicle === key) }));
 const a = (c: Ctx, hash: string) => (c.home ? '' : c.rel) + hash;   // section anchors resolve to the homepage from sub-pages
 
+export const MARK = '<svg class="bm-o" viewBox="0 0 80 80" aria-hidden="true" focusable="false"><circle cx="40" cy="40" r="31" class="bm-track"/><circle cx="40" cy="40" r="31" class="bm-arc" pathLength="100"/><path d="M45 17 29.5 43H40l-4 20 16.5-27H42z" class="bm-bolt"/></svg>';
+export const brandmark = (tag = true) => `<span class="bm"><span class="bm-w" aria-hidden="true">REV${MARK}LT</span><span class="vh">REVOLT</span>${tag ? '<small>LiFePO4 BATTERIES · MADE IN INDIA</small>' : ''}</span>`;
+
+export const BOOT = `<div id="boot" aria-hidden="true"><div class="boot-in">
+<svg class="boot-o" viewBox="0 0 120 120"><defs><radialGradient id="bg-glow"><stop offset="0" stop-color="#FFE38A" stop-opacity=".9"/><stop offset="1" stop-color="#FFC629" stop-opacity="0"/></radialGradient></defs>
+<circle class="boot-halo" cx="60" cy="60" r="58" fill="url(#bg-glow)"/>
+<circle class="boot-track" cx="60" cy="60" r="44"/><circle class="boot-arc" cx="60" cy="60" r="44" pathLength="100"/>
+<g class="boot-spin"><circle cx="60" cy="16" r="4.5" class="boot-dot"/></g>
+<g class="boot-zap"><path d="M14 40l8 4-5 3 9 5"/><path d="M106 34l-9 5 6 2-10 6"/><path d="M18 88l9-3-3 6 10-2"/><path d="M100 92l-8-5 1 6-9-4"/></g>
+<path class="boot-bolt" d="M67.5 25.5 44.25 64.5H60l-6 30 24.75-40.5H63z"/></svg>
+<div class="boot-word">REVOLT</div><div class="boot-tag">LiFePO4 BATTERIES · MADE IN INDIA</div></div></div>
+<script>(function(){var b=document.getElementById('boot'),d=document.documentElement;if(matchMedia('(prefers-reduced-motion: reduce)').matches){b.parentNode.removeChild(b);return}d.classList.add('booting');setTimeout(function(){d.classList.remove('booting')},1750);setTimeout(function(){b.parentNode&&b.parentNode.removeChild(b)},2400)})();</script>`;
+export const PL_SVG = '<svg class="pl-o" viewBox="0 0 120 120" aria-hidden="true"><circle class="pl-track" cx="60" cy="60" r="44"/><circle class="pl-arc" cx="60" cy="60" r="44" pathLength="100"/><path class="pl-bolt" d="M67.5 25.5 44.25 64.5H60l-6 30 24.75-40.5H63z"/></svg>';
+export const PL = (home: boolean) => `<div id="pl" class="${home ? '' : 'pl-load'}" aria-hidden="true">${PL_SVG}</div>${home ? '' : `<script>(function(){var p=document.getElementById('pl');try{if(sessionStorage.getItem('rv-nav')){sessionStorage.removeItem('rv-nav');p.className='pl-fast'}}catch(e){}if(matchMedia('(prefers-reduced-motion: reduce)').matches){p.className=''}})();</script>`}`;
 export function header(c: Ctx): string {
   const r = c.rel, g = groups(c), M = c.models;
   const mega = g.map(x => `<div><p class="h4">${x.name}</p>${x.ids.map(id => `<a href="${r}batteries/${c.slug(id)}/"><b style="font-weight:600">${M[id].brand} ${M[id].code}</b><span>${M[id].v}V ${M[id].ah}Ah</span></a>`).join('')}<a href="${r}${x.path}" class="link" style="text-decoration:none">All ${x.name.toLowerCase()} batteries</a></div>`).join('');
-  return `<header class="hdr" id="hdr">
+  return `${c.home ? BOOT : ''}${PL(c.home)}<header class="hdr" id="hdr">
   <div class="container">
-    <a class="logo" href="${c.home ? '#top' : r}" aria-label="REVOLT Lithium Energy Solutions, home"><span class="logo-text">REVOLT</span></a>
+    <a class="logo" href="${c.home ? '#top' : r}">${brandmark()}</a>
     <nav aria-label="Main"><ul class="nav">
       <li><button class="nav-a" type="button" aria-expanded="false" aria-controls="dd-brands" data-i18n="brands">Our Brands ${ic.chev}</button>
         <div class="dd" id="dd-brands">
           <a href="${r}livgreen/"><img src="${r}img/brand/livgreen-logo-dark.webp" alt="" width="706" height="465"><span><b>Livgreen</b><small>Advanced lithium battery technology</small></span></a>
           <a href="${r}redtuff/"><img src="${r}img/brand/redtuff-logo-dark.webp" alt="" width="785" height="352"><span><b>Redtuff</b><small>Always on. Always win.</small></span></a>
-          <a href="${a(c, '#brands')}"><img src="${r}img/brand/revolt-logo-dark.webp" alt="" width="888" height="304"><span><b>Revolt RLES</b><small>Our own series with Bluetooth BMS</small></span></a>
+          <a href="${a(c, '#brands')}"><span class="dd-mark">${MARK}</span><span><b>Revolt RLES</b><small>Our own series with Bluetooth BMS</small></span></a>
         </div></li>
       <li><button class="nav-a" type="button" aria-expanded="false" aria-controls="dd-batteries" data-i18n="batteries">Batteries ${ic.chev}</button>
         <div class="dd mega" id="dd-batteries">${mega}<div class="feature"><div><b>Not sure which battery?</b><p style="margin-top:.5rem;font-size:.9rem">Compare range, backup and 3-year cost before you buy.</p></div><a class="btn btn--lime btn--sm" href="${a(c, '#calculators')}">Open calculators</a></div></div></li>
@@ -51,7 +65,7 @@ export function header(c: Ctx): string {
   </div>
 </header>
 <div class="drawer" id="drawer" role="dialog" aria-modal="true" aria-label="Menu">
-  <div class="drawer-top"><span class="logo-text">REVOLT</span><button class="drawer-x" type="button" aria-label="Close menu">×</button></div>
+  <div class="drawer-top">${brandmark()}<button class="drawer-x" type="button" aria-label="Close menu">×</button></div>
   <nav aria-label="Mobile">
     <details><summary data-i18n="batteries">Batteries</summary><div class="sub">${g.map(x => `<a href="${r}${x.path}">${x.name}<span>${x.ids.length} models</span></a>`).join('')}<a href="${a(c, '#batteries')}">Product showcase<span>3D view</span></a></div></details>
     <details><summary data-i18n="brands">Our Brands</summary><div class="sub"><a href="${r}livgreen/">Livgreen<span>Advanced technology</span></a><a href="${r}redtuff/">Redtuff<span>Always on</span></a><a href="${a(c, '#brands')}">Revolt RLES<span>Bluetooth BMS</span></a></div></details>
@@ -76,7 +90,7 @@ export function footer(c: Ctx): string {
   return `<footer class="ftr">
   <div class="container">
     <div class="ftr-top">
-      <div class="ftr-brand"><img src="${r}img/brand/revolt-logo-light.webp" alt="REVOLT Lithium Energy Solutions" width="888" height="304" loading="lazy">
+      <div class="ftr-brand"><a href="${c.home ? '#top' : r}" class="ftr-logo">${brandmark()}</a>
         <p>Revolt Lithium Energy Solutions designs and builds LiFePO4 batteries in Muzaffarnagar, Uttar Pradesh, for e-rickshaws, electric two-wheelers, inverters and solar storage.</p>
         <div class="ftr-brands"><a href="${r}livgreen/" aria-label="Livgreen"><img src="${r}img/brand/livgreen-logo-light.webp" alt="Livgreen" width="706" height="465" loading="lazy"></a><a href="${r}redtuff/" aria-label="Redtuff"><img src="${r}img/brand/redtuff-logo-light.webp" alt="Redtuff" width="785" height="352" loading="lazy"></a></div>
         ${soc.length ? `<div class="social">${soc.map(([k, n, i]) => `<a href="${s[k]}" target="_blank" rel="noopener" aria-label="${n}">${i}</a>`).join('')}</div>` : ''}

@@ -162,6 +162,35 @@ function initFab() {
   fab.classList.add('hide');
 }
 
+/** pause decorative CSS animations while their element is off-screen (keeps scrolling at 60 fps on low-end phones) */
+function initAnimGate() {
+  const els = $$('[data-anim]'); if (!els.length || !('IntersectionObserver' in window)) return;
+  const io = new IntersectionObserver(es => es.forEach(e => e.target.classList.toggle('anim-off', !e.isIntersecting)), { rootMargin: '80px' });
+  els.forEach(el => { el.classList.add('anim-off'); io.observe(el); });
+}
+/** internal page transition: clicking a link to another page shows the charging sign for ~1 s, then navigates.
+ *  The home page is excluded because it always plays the full power-on screen. */
+function initPageLoader() {
+  const pl = document.getElementById('pl'); if (!pl || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const strip = (p: string) => p.replace(/index\.html$/, '');
+  const logo = document.querySelector<HTMLAnchorElement>('.logo');
+  const home = strip(logo && logo.getAttribute('href') !== '#top' ? new URL(logo.href).pathname : location.pathname);
+  document.addEventListener('click', e => {
+    if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    const a = (e.target as Element).closest?.('a[href]') as HTMLAnchorElement | null; if (!a) return;
+    if ((a.target && a.target !== '_self') || a.hasAttribute('download') || 'noPl' in a.dataset) return;
+    const u = new URL(a.href, location.href);
+    if (u.origin !== location.origin || !/^https?:$/.test(u.protocol)) return;
+    if (strip(u.pathname) === strip(location.pathname)) return;   // same page: hash or query only
+    if (strip(u.pathname) === home) return;                       // home plays the full boot screen
+    e.preventDefault();
+    try { sessionStorage.setItem('rv-nav', '1'); } catch { /* private mode */ }
+    fetch(u.href, { credentials: 'same-origin' }).catch(() => {});  // start loading the next page now
+    pl.className = 'pl-go';
+    setTimeout(() => { location.href = u.href; }, 1000);
+  });
+  addEventListener('pageshow', e => { if ((e as PageTransitionEvent).persisted) pl.className = ''; });
+}
 export function initCommon(): void {
   // consent
   const box = $('#consent'); const choice = store.get('consent');
@@ -177,5 +206,5 @@ export function initCommon(): void {
   $$<HTMLAnchorElement>('a[href^="https://wa.me/"]').forEach(a => { if (!a.href.includes('?text=')) a.href = waLink(waHello); });
   const r = CFG.business.googleReviewUrl; if (r) { $$<HTMLAnchorElement>('[data-review]').forEach(a => { a.href = r; a.hidden = false; }); $$('[data-review-li]').forEach(li => li.hidden = false); }
   const yr = $('#yr'); if (yr) yr.textContent = String(new Date().getFullYear());
-  initHeader(); initReveal(); initFab(); initTurnstile();
+  initHeader(); initReveal(); initFab(); initTurnstile(); initAnimGate(); initPageLoader();
 }

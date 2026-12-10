@@ -13,6 +13,7 @@ import { createHash } from 'node:crypto';
 import { CATALOG, GST_RATE, QUOTE_VALID_DAYS } from './catalog.js';
 
 const E = process.env;
+const SITE = (E.SITE_URL || 'https://www.livgreenlithium.com').replace(/\/$/, '');
 const sha = v => createHash('sha256').update(String(v).trim().toLowerCase()).digest('hex');
 const PHONES = ['97560 73477', '99901 38500'];
 const hits = new Map();                                   // basic per-IP rate limit (5 / 10 min / instance)
@@ -106,17 +107,17 @@ async function sheet(L) {
 }
 
 /* ---------------- email templates ---------------- */
-const shell = (title, inner) => `<!doctype html><html><body style="margin:0;background:#E9EEF2;font-family:Arial,Helvetica,sans-serif;color:#252D38">
+const shell = (title, inner) => `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"></head><body style="margin:0;background:#EEEEEA;font-family:Arial,Helvetica,sans-serif;color:#1C1F24">
 <table width="100%" cellpadding="0" cellspacing="0"><tr><td align="center" style="padding:24px">
 <table width="600" cellpadding="0" cellspacing="0" style="background:#fff;border-radius:12px;overflow:hidden;max-width:100%">
-  <tr><td style="background:#0B1D36;padding:24px 28px;color:#fff"><div style="font-size:24px;font-weight:900;letter-spacing:1px">REVOLT</div>
-    <div style="font-size:12px;color:#A9B8CC">Lithium Energy Solutions · Livgreen &amp; Redtuff</div></td></tr>
+  <tr><td style="background:#111418;padding:22px 28px;color:#fff"><img src="${SITE}/img/brand/revolt-lockup-light.png" alt="REVOLT · LiFePO4 Batteries · Made in India" width="220" style="display:block;width:220px;height:auto;border:0">
+    <div style="font-size:12px;color:#D7DAE0;margin-top:8px">Livgreen &amp; Redtuff lithium batteries · Revolt Lithium Energy Solutions</div></td></tr>
   <tr><td style="padding:28px">${inner}</td></tr>
-  <tr><td style="background:#F8FAF7;padding:18px 28px;font-size:12px;color:#55606E">Showroom: Railway Under Pass, Sandhawali Road, Muzaffarnagar, UP 251003<br>
+  <tr><td style="background:#F7F7F4;padding:18px 28px;font-size:12px;color:#55606E">Showroom: Railway Under Pass, Sandhawali Road, Muzaffarnagar, UP 251003<br>
     Regd. office: 581, Brahmapuri, Civil Line Uttari, Muzaffarnagar, UP 251001 · livgreenlithium@gmail.com</td></tr>
 </table></td></tr></table><span style="display:none">${esc(title)}</span></body></html>`;
 const rows = r => r.map(([k, v]) => `<tr><td style="padding:6px 0;color:#55606E;width:42%">${k}</td><td style="padding:6px 0;font-weight:600">${esc(v)}</td></tr>`).join('');
-const waBtn = `<a href="https://wa.me/919756073477" style="display:inline-block;background:#A8D829;color:#0B1D36;padding:12px 18px;border-radius:999px;font-weight:700;text-decoration:none">Reply on WhatsApp</a>`;
+const waBtn = `<a href="https://wa.me/919756073477" style="display:inline-block;background:#FFC629;color:#111418;padding:12px 18px;border-radius:999px;font-weight:700;text-decoration:none">Reply on WhatsApp</a>`;
 
 /* ---------------- handler ---------------- */
 export default async function handler(req, res) {
@@ -162,7 +163,7 @@ export default async function handler(req, res) {
     customerSubject = `Dealer enquiry received ${quoteNo} — Revolt Lithium`;
     customerHtml = shell(customerSubject, `
       <p style="margin:0 0 6px;font-size:13px;color:#55606E">Reference ${quoteNo}</p>
-      <h1 style="margin:0 0 16px;font-size:22px;color:#0B1D36">Namaste ${esc(name)}, thank you for your dealer enquiry</h1>
+      <h1 style="margin:0 0 16px;font-size:22px;color:#111418">Namaste ${esc(name)}, thank you for your dealer enquiry</h1>
       <p style="font-size:14px;margin:0 0 14px">Our dealer team will call you within working hours to discuss dealer pricing, margins and a stock plan for <b>${esc(L.city)}</b>.</p>
       <table width="100%" cellpadding="0" cellspacing="0" style="font-size:14px">${rows([['Business', L.business || '-'], ['City / town', L.city], ['Current business', L.dealerType || '-']])}</table>
       <p style="font-size:14px;margin:20px 0">Brands: <b>Livgreen</b> and <b>Redtuff</b> LiFePO4 batteries for e-rickshaws, e-2 wheelers, inverters and solar. Call ${PHONES.join(' / ')}.</p>${waBtn}`);
@@ -173,14 +174,14 @@ export default async function handler(req, res) {
       const base = item.price * qty, gst = base * GST_RATE;
       priceRows = `<tr><td style="padding:6px 0">Price (${qty} × ${inr(item.price)})</td><td align="right">${inr(base)}</td></tr>
         <tr><td style="padding:6px 0">GST @ ${GST_RATE * 100}%</td><td align="right">${inr(gst)}</td></tr>
-        <tr><td style="padding:10px 0;font-weight:800;border-top:2px solid #0B1D36">Total</td><td align="right" style="font-weight:800;border-top:2px solid #0B1D36">${inr(base + gst)}</td></tr>`;
+        <tr><td style="padding:10px 0;font-weight:800;border-top:2px solid #111418">Total</td><td align="right" style="font-weight:800;border-top:2px solid #111418">${inr(base + gst)}</td></tr>`;
     }
     const spec = item ? [['Battery', item.name], ['Voltage / capacity', `${item.v} V / ${item.ah} Ah`], ['Energy', `${item.kwh} kWh`], ['Chemistry', 'LiFePO4 (lithium ferrophosphate)'], ['Warranty', `${item.warranty} months`], ['Details', item.extra], ['Quantity', qty]]
       : [['Battery', 'We will suggest the right pack for your vehicle or inverter'], ['Quantity', qty]];
     customerSubject = `Your lithium battery quotation ${quoteNo} — Revolt Lithium`;
     customerHtml = shell(customerSubject, `
       <p style="margin:0 0 6px;font-size:13px;color:#55606E">Quotation ${quoteNo} · valid till ${valid}</p>
-      <h1 style="margin:0 0 16px;font-size:22px;color:#0B1D36">Namaste ${esc(name)}, here is your quotation</h1>
+      <h1 style="margin:0 0 16px;font-size:22px;color:#111418">Namaste ${esc(name)}, here is your quotation</h1>
       <table width="100%" cellpadding="0" cellspacing="0" style="font-size:14px">${rows(spec)}</table>
       <table width="100%" cellpadding="0" cellspacing="0" style="font-size:14px;margin-top:16px;border-top:1px solid #D5DCE3">${priceRows}</table>
       <p style="font-size:14px;margin:20px 0 8px">Every pack has a smart BMS (over/under voltage, short circuit and temperature protection).</p>

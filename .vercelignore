@@ -5,3 +5,4 @@ Thumbs.db
 *.test.*
 find_pos.py
 update_partials.py
+*.py
