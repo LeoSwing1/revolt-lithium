@@ -119,8 +119,10 @@ export function prefillFromQuery(set: (id: string) => void) {
 /* ================= header: scroll state, dropdowns, mega menu, mobile drawer ================= */
 function initHeader() {
   const hdr = $('#hdr'); if (!hdr) return;
-  const onScroll = () => hdr.classList.toggle('is-scrolled', scrollY > 12);
-  addEventListener('scroll', onScroll, { passive: true }); onScroll();
+  let on: boolean | null = null, ticking = false;
+  const apply = () => { ticking = false; const v = scrollY > 12; if (v !== on) { on = v; hdr.classList.toggle('is-scrolled', v); } };
+  const onScroll = () => { if (!ticking) { ticking = true; requestAnimationFrame(apply); } };
+  addEventListener('scroll', onScroll, { passive: true }); apply();
   const btns = $$<HTMLButtonElement>('.nav-a[aria-controls]');
   const close = (except?: HTMLButtonElement) => btns.forEach(b => { if (b !== except) { b.setAttribute('aria-expanded', 'false'); $('#' + b.getAttribute('aria-controls'))?.classList.remove('open'); } });
   btns.forEach(b => {
@@ -158,7 +160,9 @@ function initFab() {
   const avoid = $$('form, .ftr, #consent.show'); const seen = new Set<Element>();
   const io = new IntersectionObserver(es => { es.forEach(e => e.isIntersecting ? seen.add(e.target) : seen.delete(e.target)); fab.classList.toggle('hide', seen.size > 0 || scrollY < 300); }, { threshold: .05 });
   avoid.forEach(a => io.observe(a));
-  addEventListener('scroll', () => fab.classList.toggle('hide', seen.size > 0 || scrollY < 300), { passive: true });
+  let hid: boolean | null = null, tick = false;
+  const upd = () => { tick = false; const h = seen.size > 0 || scrollY < 300; if (h !== hid) { hid = h; fab.classList.toggle('hide', h); } };
+  addEventListener('scroll', () => { if (!tick) { tick = true; requestAnimationFrame(upd); } }, { passive: true });
   fab.classList.add('hide');
 }
 

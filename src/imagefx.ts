@@ -61,11 +61,12 @@ export function initImageFX(selector: string): void {
     if (goal === 0 && amt < .01) { cv.style.opacity = '0'; target = null; return; }
     raf = requestAnimationFrame(frame);
   };
+  let lastScroll = 0;
   const enter = (img: HTMLImageElement) => {
-    if (!img.complete || !img.naturalWidth) return;
+    if (!img.complete || !img.naturalWidth || performance.now() - lastScroll < 250) return;
     target = img;
     try { gl.bindTexture(gl.TEXTURE_2D, tex); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img); } catch { target = null; return; }
-    place(); goal = 1; cv.style.opacity = '1'; cancelAnimationFrame(raf); raf = requestAnimationFrame(frame);
+    place(); goal = 1; cv.style.transition = 'opacity .25s'; cv.style.opacity = '1'; cancelAnimationFrame(raf); raf = requestAnimationFrame(frame);
   };
   document.addEventListener('pointerover', e => {
     const img = (e.target as Element).closest?.(selector)?.querySelector('img') as HTMLImageElement | null
@@ -78,6 +79,10 @@ export function initImageFX(selector: string): void {
     if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) { goal = 0; return; }
     goal = 1; mouse.x = (e.clientX - r.left) / r.width; mouse.y = (e.clientY - r.top) / r.height;
   }, { passive: true });
-  addEventListener('scroll', () => { if (target) place(); }, { passive: true });
+  // while the page scrolls, drop the effect instantly instead of chasing the image every frame
+  addEventListener('scroll', () => {
+    lastScroll = performance.now();
+    if (target) { cancelAnimationFrame(raf); cv.style.transition = 'none'; cv.style.opacity = '0'; target = null; amt = goal = 0; }
+  }, { passive: true });
   addEventListener('resize', () => { if (target) place(); });
 }

@@ -23,17 +23,13 @@ const a = (c: Ctx, hash: string) => (c.home ? '' : c.rel) + hash;   // section a
 export const MARK = '<svg class="bm-o" viewBox="0 0 80 80" aria-hidden="true" focusable="false"><circle cx="40" cy="40" r="31" class="bm-track"/><circle cx="40" cy="40" r="31" class="bm-arc" pathLength="100"/><path d="M45 17 29.5 43H40l-4 20 16.5-27H42z" class="bm-bolt"/></svg>';
 export const brandmark = (tag = true) => `<span class="bm"><span class="bm-w" aria-hidden="true">REV${MARK}LT</span><span class="vh">REVOLT</span>${tag ? '<small>LiFePO4 BATTERIES · MADE IN INDIA</small>' : ''}</span>`;
 
-export const BOOT = `<div id="boot" aria-hidden="true"><div class="boot-in">
-<svg class="boot-o" viewBox="0 0 120 120"><defs><radialGradient id="bg-glow"><stop offset="0" stop-color="#FFE38A" stop-opacity=".9"/><stop offset="1" stop-color="#FFC629" stop-opacity="0"/></radialGradient></defs>
-<circle class="boot-halo" cx="60" cy="60" r="58" fill="url(#bg-glow)"/>
-<circle class="boot-track" cx="60" cy="60" r="44"/><circle class="boot-arc" cx="60" cy="60" r="44" pathLength="100"/>
-<g class="boot-spin"><circle cx="60" cy="16" r="4.5" class="boot-dot"/></g>
-<g class="boot-zap"><path d="M14 40l8 4-5 3 9 5"/><path d="M106 34l-9 5 6 2-10 6"/><path d="M18 88l9-3-3 6 10-2"/><path d="M100 92l-8-5 1 6-9-4"/></g>
-<path class="boot-bolt" d="M67.5 25.5 44.25 64.5H60l-6 30 24.75-40.5H63z"/></svg>
+const SEGS = Array.from({ length: 24 }, (_, i) => `<i style="--i:${i}"><b></b></i>`).join('');
+const BOLT = '<svg class="g-bolt" viewBox="0 0 40 56" aria-hidden="true"><path d="M27 1 3 33h15l-5 22L37 21H22z"/></svg>';
+export const GAUGE = (cls: string) => `<div class="g ${cls}"><span class="g-glow"></span><span class="g-ring">${SEGS}</span><span class="g-spin"><em></em></span>${BOLT}</div>`;
+export const BOOT = `<div id="boot" aria-hidden="true"><div class="boot-in">${GAUGE('g-boot')}<span class="boot-zap z1"></span><span class="boot-zap z2"></span><span class="boot-zap z3"></span><span class="boot-zap z4"></span>
 <div class="boot-word">REVOLT</div><div class="boot-tag">LiFePO4 BATTERIES · MADE IN INDIA</div></div></div>
-<script>(function(){var b=document.getElementById('boot'),d=document.documentElement;if(matchMedia('(prefers-reduced-motion: reduce)').matches){b.parentNode.removeChild(b);return}d.classList.add('booting');setTimeout(function(){d.classList.remove('booting')},1750);setTimeout(function(){b.parentNode&&b.parentNode.removeChild(b)},2400)})();</script>`;
-export const PL_SVG = '<svg class="pl-o" viewBox="0 0 120 120" aria-hidden="true"><circle class="pl-track" cx="60" cy="60" r="44"/><circle class="pl-arc" cx="60" cy="60" r="44" pathLength="100"/><path class="pl-bolt" d="M67.5 25.5 44.25 64.5H60l-6 30 24.75-40.5H63z"/></svg>';
-export const PL = (home: boolean) => `<div id="pl" class="${home ? '' : 'pl-load'}" aria-hidden="true">${PL_SVG}</div>${home ? '' : `<script>(function(){var p=document.getElementById('pl');try{if(sessionStorage.getItem('rv-nav')){sessionStorage.removeItem('rv-nav');p.className='pl-fast'}}catch(e){}if(matchMedia('(prefers-reduced-motion: reduce)').matches){p.className=''}})();</script>`}`;
+<script>(function(){var b=document.getElementById('boot');if(matchMedia('(prefers-reduced-motion: reduce)').matches){b.parentNode.removeChild(b);return}setTimeout(function(){b.parentNode&&b.parentNode.removeChild(b)},2400)})();</script>`;
+export const PL = (home: boolean) => `<div id="pl" class="${home ? '' : 'pl-load'}" aria-hidden="true">${GAUGE('g-pl')}</div>${home ? '' : `<script>(function(){var p=document.getElementById('pl');try{if(sessionStorage.getItem('rv-nav')){sessionStorage.removeItem('rv-nav');p.className='pl-fast'}}catch(e){}if(matchMedia('(prefers-reduced-motion: reduce)').matches){p.className=''}})();</script>`}`;
 export function header(c: Ctx): string {
   const r = c.rel, g = groups(c), M = c.models;
   const mega = g.map(x => `<div><p class="h4">${x.name}</p>${x.ids.map(id => `<a href="${r}batteries/${c.slug(id)}/"><b style="font-weight:600">${M[id].brand} ${M[id].code}</b><span>${M[id].v}V ${M[id].ah}Ah</span></a>`).join('')}<a href="${r}${x.path}" class="link" style="text-decoration:none">All ${x.name.toLowerCase()} batteries</a></div>`).join('');
