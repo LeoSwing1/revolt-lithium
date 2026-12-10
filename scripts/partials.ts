@@ -31,11 +31,13 @@ export const BOOT = `<div id="boot" aria-hidden="true"><div class="boot-in">
 <g class="boot-zap"><path d="M14 40l8 4-5 3 9 5"/><path d="M106 34l-9 5 6 2-10 6"/><path d="M18 88l9-3-3 6 10-2"/><path d="M100 92l-8-5 1 6-9-4"/></g>
 <path class="boot-bolt" d="M67.5 25.5 44.25 64.5H60l-6 30 24.75-40.5H63z"/></svg>
 <div class="boot-word">REVOLT</div><div class="boot-tag">LiFePO4 BATTERIES · MADE IN INDIA</div></div></div>
-<script>(function(){var b=document.getElementById('boot'),d=document.documentElement;try{if(sessionStorage.getItem('rv-boot')||matchMedia('(prefers-reduced-motion: reduce)').matches){b.parentNode.removeChild(b);return}sessionStorage.setItem('rv-boot','1')}catch(e){}d.classList.add('booting');setTimeout(function(){d.classList.remove('booting')},1750);setTimeout(function(){b.parentNode&&b.parentNode.removeChild(b)},2400)})();</script>`;
+<script>(function(){var b=document.getElementById('boot'),d=document.documentElement;if(matchMedia('(prefers-reduced-motion: reduce)').matches){b.parentNode.removeChild(b);return}d.classList.add('booting');setTimeout(function(){d.classList.remove('booting')},1750);setTimeout(function(){b.parentNode&&b.parentNode.removeChild(b)},2400)})();</script>`;
+export const PL_SVG = '<svg class="pl-o" viewBox="0 0 120 120" aria-hidden="true"><circle class="pl-track" cx="60" cy="60" r="44"/><circle class="pl-arc" cx="60" cy="60" r="44" pathLength="100"/><path class="pl-bolt" d="M67.5 25.5 44.25 64.5H60l-6 30 24.75-40.5H63z"/></svg>';
+export const PL = (home: boolean) => `<div id="pl" class="${home ? '' : 'pl-load'}" aria-hidden="true">${PL_SVG}</div>${home ? '' : `<script>(function(){var p=document.getElementById('pl');try{if(sessionStorage.getItem('rv-nav')){sessionStorage.removeItem('rv-nav');p.className='pl-fast'}}catch(e){}if(matchMedia('(prefers-reduced-motion: reduce)').matches){p.className=''}})();</script>`}`;
 export function header(c: Ctx): string {
   const r = c.rel, g = groups(c), M = c.models;
   const mega = g.map(x => `<div><p class="h4">${x.name}</p>${x.ids.map(id => `<a href="${r}batteries/${c.slug(id)}/"><b style="font-weight:600">${M[id].brand} ${M[id].code}</b><span>${M[id].v}V ${M[id].ah}Ah</span></a>`).join('')}<a href="${r}${x.path}" class="link" style="text-decoration:none">All ${x.name.toLowerCase()} batteries</a></div>`).join('');
-  return `${BOOT}<header class="hdr" id="hdr">
+  return `${c.home ? BOOT : ''}${PL(c.home)}<header class="hdr" id="hdr">
   <div class="container">
     <a class="logo" href="${c.home ? '#top' : r}">${brandmark()}</a>
     <nav aria-label="Main"><ul class="nav">

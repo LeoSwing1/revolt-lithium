@@ -917,3 +917,29 @@ html.booting{overflow:hidden}
 @keyframes boot-up{to{opacity:1;transform:none}}
 @keyframes boot-out{to{opacity:0;visibility:hidden;transform:scale(1.04)}}
 @media (prefers-reduced-motion:reduce){#boot{display:none}}
+
+/* ---------- internal page loader: only the charging sign, ~1 s ---------- */
+#pl{position:fixed;inset:0;z-index:9999;display:none;place-items:center;background:rgba(247,247,244,.97);pointer-events:none}
+#pl.pl-load,#pl.pl-fast,#pl.pl-go{display:grid;pointer-events:auto}
+.pl-o{width:84px;height:84px;overflow:visible}
+.pl-track{fill:none;stroke:#E3E3DD;stroke-width:8}
+.pl-arc{fill:none;stroke:#FFC629;stroke-width:8;stroke-linecap:round;stroke-dasharray:100 100;stroke-dashoffset:100;transform:rotate(-90deg);transform-origin:60px 60px;filter:drop-shadow(0 0 5px rgba(255,198,41,.7))}
+.pl-bolt{fill:#111418;transform-origin:60px 60px}
+/* arriving on a page directly: charge for 1 s, then fade */
+#pl.pl-load{animation:pl-out .35s ease 1s forwards}
+#pl.pl-load .pl-arc{animation:pl-charge .9s cubic-bezier(.65,0,.35,1) .05s forwards}
+#pl.pl-load .pl-bolt,#pl.pl-go .pl-bolt{animation:pl-flicker .5s linear,pl-pulse .9s ease-in-out .5s infinite}
+/* clicked a link: overlay fades in and charges, page changes at 1 s */
+#pl.pl-go{animation:pl-in .18s ease forwards}
+#pl.pl-go .pl-arc{animation:pl-charge .85s cubic-bezier(.65,0,.35,1) .1s forwards}
+/* arrived from that click: already charged, quick fade */
+#pl.pl-fast{animation:pl-out .3s ease .12s forwards}
+#pl.pl-fast .pl-arc{stroke-dashoffset:0}
+@keyframes pl-charge{to{stroke-dashoffset:0}}
+@keyframes pl-flicker{0%{opacity:.1}15%{opacity:1}25%{opacity:.25}40%{opacity:1}55%{opacity:.5}70%,100%{opacity:1}}
+@keyframes pl-pulse{50%{transform:scale(1.08)}}
+@keyframes pl-in{from{opacity:0}to{opacity:1}}
+@keyframes pl-out{to{opacity:0;visibility:hidden}}
+@media (prefers-reduced-motion:reduce){#pl{display:none!important}}
+#pl{background:#F7F7F4}
+.pl-o{width:96px;height:96px}

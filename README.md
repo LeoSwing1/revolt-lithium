@@ -39,8 +39,10 @@ The form shows success **only** when the API answers `ok: true`. Anything else s
 ### Logo (final: "Charge-gauge O")
 REVOLT wordmark whose O is a battery charge gauge (80% yellow arc) with a bolt, tagline "LiFePO4 BATTERIES · MADE IN INDIA". Inline SVG lives in `scripts/partials.ts` (`MARK`, `brandmark()`), so header, drawer, footer and dropdown always match. Files: `favicon.svg`, `img/icon-512.png` (app icon, WhatsApp/GBP profile picture), `img/brand/revolt-lockup-dark.png` (light backgrounds, schema logo), `img/brand/revolt-lockup-light.png` (dark backgrounds, used in emails), `img/og.jpg` (share image).
 
-### Loading screen
-`BOOT` in `scripts/partials.ts` + "Boot screen" block in `site.css`: the bolt flickers on like a power-up, the gauge charges with a travelling spark and small electric arcs, REVOLT fades up, then the whole screen fades into the site (≈2.2 s). Pure CSS timeline, so it ends by itself even without JavaScript; shown once per browser session; skipped for users with reduced-motion turned on.
+### Loading screens
+- **Home page, every visit:** `BOOT` in `scripts/partials.ts` — the bolt flickers on like a power-up, the gauge charges with a travelling spark and small electric arcs, REVOLT fades up, then the screen fades into the site (≈2.2 s). Pure CSS timeline, so it ends by itself even without JavaScript.
+- **Every other page:** `PL` (only the charging sign). Clicking a link to another page shows the sign charging for 1 s while the next page starts loading (`initPageLoader` in `src/common.ts`), then navigates; the new page opens with the sign already charged and fades it out. Opening an inner page directly charges for 1 s, then fades. Links to the home page skip this because home plays the full screen. Same-page `#` links, new-tab, external, `tel:`, `mailto:` and download links are never delayed; add `data-no-pl` to any link to exclude it.
+- Both are skipped for visitors who have reduced motion turned on in their phone or computer settings.
 
 ### Performance (60 fps)
 Only transform/opacity animate during scrolling; no backdrop blur on the sticky header, mobile dock or chips; product images carry a baked shadow instead of CSS filters; decorative animations (hero ring, BMS diagram) pause when off-screen via `[data-anim]` + IntersectionObserver.
