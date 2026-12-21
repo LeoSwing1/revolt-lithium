@@ -25,6 +25,11 @@ const slug = (id: string) => { const m = MODELS[id]; return SLUGS[id] || slugify
 const WHKM = { rickshaw: 50, twowheeler: 28 } as const;
 const range = (m: M) => Math.round(m.kwh * 900 / WHKM[m.vehicle as 'rickshaw'] / 5) * 5;
 const backup = (m: M, w = 500) => Math.round(m.kwh * 1000 * .9 * .92 / w * 10) / 10;
+/* e-2 wheeler packs are quoted in watts at the client's instruction; e-rickshaw range is quoted as a band */
+const energy = (m: M) => m.vehicle === 'twowheeler' ? `${Math.round(m.kwh * 1000)} W` : `${m.kwh} kWh`;
+const rangeTxt = (m: M) => m.vehicle === 'rickshaw'
+  ? `${Math.max(0, range(m) - 5)}\u2013${range(m) + 5} km`
+  : `${range(m)} km`;
 const CAT = {
   rickshaw: { path: 'e-rickshaw-battery', name: 'E-Rickshaw Batteries', h1: 'Lithium e-rickshaw battery, 51.2V 105Ah LiFePO4',
     title: 'Lithium E-Rickshaw Battery 51.2V 105Ah in Muzaffarnagar | Livgreen & Redtuff',
@@ -53,7 +58,7 @@ const BRAND = {
 const pic = (id: string, alt: string, rel: string, sizes = '(max-width: 900px) 92vw, 600px', eager = false) => `<picture><source type="image/avif" srcset="${rel}img/p/${id}-600.avif 600w, ${rel}img/p/${id}-1200.avif 1200w" sizes="${sizes}"><img src="${rel}img/p/${id}-1200.webp" srcset="${rel}img/p/${id}-600.webp 600w, ${rel}img/p/${id}-1200.webp 1200w" sizes="${sizes}" alt="${esc(alt)}" width="1200" height="900" ${eager ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async"></picture>`;
 const full = (m: any) => { const l = label(m); return l.includes(`${m.v}V`) ? l : `${l} ${m.v}V ${m.ah}Ah`; };
 const card = (id: string, rel: string) => { const m = MODELS[id], u = `${rel}batteries/${slug(id)}/`; return `<li class="card" data-brand="${m.brand}"><a class="pic fx" href="${u}" tabindex="-1" aria-hidden="true">${pic(id, `${full(m)}`, rel, '(max-width: 620px) 92vw, 380px')}<span class="bt ${m.brand}">${m.brand}</span><span class="seal"><b>${m.warranty}</b>months<br>warranty</span></a>
-  <div class="card-b"><h3><a href="${u}">${esc(m.code)}</a></h3><ul class="pills"><li><b>${m.v}</b> V</li><li><b>${m.ah}</b> Ah</li><li><b>${m.kwh}</b> kWh</li></ul>
+  <div class="card-b"><h3><a href="${u}">${esc(m.code)}</a></h3><ul class="pills"><li><b>${m.v}</b> V</li><li><b>${m.ah}</b> Ah</li><li><b>${energy(m)}</b></li></ul>
   <p class="perf"><b>${m.vehicle === 'inverter' ? '≈' + backup(m) + ' hr' : '≈' + range(m) + ' km'}</b> ${m.vehicle === 'inverter' ? 'backup at 500 W' : 'range per charge'}</p></div>
   <div class="card-act"><a class="btn btn--ghost btn--sm" href="${u}">Details</a><a class="btn btn--lime btn--sm" href="${rel}?model=${id}#quote">Get quote</a></div></li>`; };
 const ld = (o: unknown) => `<script type="application/ld+json">${JSON.stringify(o)}</script>`;
@@ -109,11 +114,11 @@ const PROT = ['Over-voltage', 'Under-voltage / over-discharge', 'Short-circuit',
 for (const id of ids) {
   const m = MODELS[id], cat = CAT[m.vehicle], path = `/batteries/${slug(id)}/`, rel = '../../';
   const isInv = m.vehicle === 'inverter';
-  const perf = isInv ? `about ${backup(m)} hours at a 500 W load and ${backup(m, 1000)} hours at 1000 W` : `about ${range(m)} km per charge on a level road`;
+  const perf = isInv ? `about ${backup(m)} hours at a 500 W load and ${backup(m, 1000)} hours at 1000 W` : `about ${rangeTxt(m)} per charge on a level road`;
   const use = m.vehicle === 'rickshaw' ? 'e-rickshaws' : m.vehicle === 'twowheeler' ? `${m.v}V electric scooters, e-bikes and mopeds` : (m.v >= 96 ? `${m.v}V high-voltage solar inverters and energy storage` : `${m.v === 12.8 ? '12V' : m.v === 25.6 ? '24V' : '48V'} home, office and solar inverters`);
-  const lede = `The ${label(m)} is a ${m.v}V ${m.ah}Ah lithium ferrophosphate (LiFePO4) battery with ${m.kwh} kWh of energy, built by Revolt Lithium Energy Solutions in Muzaffarnagar for ${use}. It gives ${perf}, has a smart BMS with six protections and carries a ${m.warranty}-month warranty.`;
-  const rows: [string, string][] = [['Brand', m.brand], ['Model', m.code], ['Chemistry', 'Lithium ferrophosphate (LiFePO4)'], ['Nominal voltage', `${m.v} V`], ['Capacity', `${m.ah} Ah`], ['Energy', `${m.kwh} kWh`],
-    [isInv ? 'Backup' : 'Approx. range', isInv ? `${backup(m)} hr at 500 W, ${backup(m, 1000)} hr at 1000 W` : `${range(m)} km per charge`], ['Warranty', `${m.warranty} months`], ['BMS protections', PROT.join(', ')], ['Casing', 'Steel (MS sheet metal)']];
+  const lede = `The ${label(m)} is a ${m.v}V ${m.ah}Ah lithium ferrophosphate (LiFePO4) battery with ${energy(m)} of energy, built by Revolt Lithium Energy Solutions in Muzaffarnagar for ${use}. It gives ${perf}, has a smart BMS with all-way protection and carries a ${m.warranty}-month warranty.`;
+  const rows: [string, string][] = [['Brand', m.brand], ['Model', m.code], ['Chemistry', 'Lithium ferrophosphate (LiFePO4)'], ['Nominal voltage', `${m.v} V`], ['Capacity', `${m.ah} Ah`], ['Energy', energy(m)],
+    [isInv ? 'Backup' : 'Approx. range', isInv ? `${backup(m)} hr at 500 W, ${backup(m, 1000)} hr at 1000 W` : `${rangeTxt(m)} per charge`], ['Warranty', `${m.warranty} months`], ['BMS protections', PROT.join(', ')], ['Casing', 'Steel (MS sheet metal)']];
   if (m.fullSpec) rows.push(['Configuration', '16S1P prismatic, 3.2V 105Ah cells'], ['Voltage range', '40 V – 58.4 V (working 44.8 V – 57.6 V)'], ['Charging current', '20 A standard, 25 A maximum (≈4–5 hr)'], ['Discharge', '60 A continuous, 100 A peak (5 s)'], ['Operating temperature', 'Charge 0–55°C, discharge −10–55°C'], ['Weight', '44 ± 1 kg'], ['Communication', 'UART standard, CAN optional']);
   if (m.cable) rows.push(['Connector', 'Anderson-type plug']);
   if (m.bluetooth) rows.push(['Smart BMS', 'Bluetooth app shows every cell voltage and temperature']);
@@ -126,7 +131,7 @@ for (const id of ids) {
     [`Is the ${label(m)} safe?`, 'Yes. LiFePO4 cells are thermally stable and spill proof, and the BMS protects against over-voltage, over-discharge, short circuit and high temperature.']
   ];
   const related = ids.filter(x => x !== id && MODELS[x].vehicle === m.vehicle).slice(0, 3);
-  const desc = `${full(m)} LiFePO4 ${m.kind.toLowerCase()}: ${m.kwh} kWh, ${isInv ? backup(m) + ' hr backup at 500 W' : '≈' + range(m) + ' km range'}, smart BMS, ${m.warranty}-month warranty. Revolt Lithium, Muzaffarnagar.`;
+  const desc = `${full(m)} LiFePO4 ${m.kind.toLowerCase()}: ${energy(m)}, ${isInv ? backup(m) + ' hr backup at 500 W' : rangeTxt(m) + ' range'}, smart BMS, ${m.warranty}-month warranty. Revolt Lithium, Muzaffarnagar.`;
   const crumbs: [string, string][] = [['Home', '/'], [cat.name, `/${cat.path}/`], [label(m), path]];
   const body = `${crumbsHtml(crumbs, rel)}
 <section class="container phero">
@@ -134,7 +139,7 @@ for (const id of ids) {
   <div>
     <img src="${rel}img/brand/${m.brand.toLowerCase()}-logo-dark.webp" alt="${m.brand}" width="400" height="160" style="height:44px;width:auto;margin-bottom:16px">
     <h1>${esc(full(m))} ${esc(m.kind.replace('E-Vehicle', 'E-Scooter'))}</h1>
-    <ul class="pills"><li><b>${m.v}</b> V</li><li><b>${m.ah}</b> Ah</li><li><b>${m.kwh}</b> kWh</li><li><b>LiFePO4</b></li><li><b>${m.warranty}</b> months warranty</li></ul>
+    <ul class="pills"><li><b>${m.v}</b> V</li><li><b>${m.ah}</b> Ah</li><li><b>${energy(m)}</b></li><li><b>LiFePO4</b></li><li><b>${m.warranty}</b> months warranty</li></ul>
     <p class="lede">${esc(lede)}</p>
     ${m.note ? `<p class="note">${esc(m.note)}</p>` : ''}
     <div class="row"><a class="btn btn--lime" href="${rel}?model=${id}#quote" data-track="cta_quote">Get a quotation</a><a class="btn btn--ghost" href="https://wa.me/${CFG.business.whatsapp}?text=${encodeURIComponent(`Namaste, ${full(m)} ki price batayein.`)}" target="_blank" rel="noopener" data-track="whatsapp">WhatsApp for price</a><a class="btn btn--ghost" href="tel:+919756073477" data-track="call">Call 97560 73477</a></div>
@@ -152,7 +157,7 @@ ${related.length ? `<section class="sec"><div class="container"><h2 style="margi
     { '@context': 'https://schema.org', '@type': 'Product', name: `${full(m)} LiFePO4 ${m.kind}`, sku: m.code, mpn: m.code, brand: { '@type': 'Brand', name: m.brand },
       manufacturer: { '@type': 'Organization', name: 'Revolt Lithium Energy Solutions', ...ORG }, category: cat.name, description: lede,
       image: [`${SITE}/img/p/${id}-1200.webp`, `${SITE}/${m.photo}`], url: SITE + path,
-      additionalProperty: [['Nominal voltage', `${m.v} V`], ['Capacity', `${m.ah} Ah`], ['Energy', `${m.kwh} kWh`], ['Chemistry', 'LiFePO4'], ['Warranty', `${m.warranty} months`]].map(([n, v]) => ({ '@type': 'PropertyValue', name: n, value: v })) },
+      additionalProperty: [['Nominal voltage', `${m.v} V`], ['Capacity', `${m.ah} Ah`], ['Energy', energy(m)], ['Chemistry', 'LiFePO4'], ['Warranty', `${m.warranty} months`]].map(([n, v]) => ({ '@type': 'PropertyValue', name: n, value: v })) },
     crumbsLd(crumbs), faqLd(faqs)];
   write(path, shell({ path, title: `${full(m)} ${m.kind.replace('E-Vehicle', 'E-Scooter')} | ${m.warranty}-Month Warranty`, desc, body, schema, og: `${SITE}/img/p/${id}-1200.webp`, product: id }));
   sitemap.push([path, '0.8']);

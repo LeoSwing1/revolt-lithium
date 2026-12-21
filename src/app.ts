@@ -14,9 +14,10 @@ const isInv = (m: BatteryModel) => m.vehicle === 'inverter';
 /* both brands are registered, so the mark rides with the name */
 const brandR = (b: string) => `${b}<sup class="rmark">&reg;</sup>`;
 
-/* e-2 wheeler packs are quoted in watt-hours, the rest in kWh */
+/* e-2 wheeler packs are quoted in watts at the client's instruction
+   (1800 W for a 60V 30Ah pack), the rest in kWh */
 const energy = (m: BatteryModel) => m.vehicle === 'twowheeler'
-  ? `${Math.round(m.kwh * 1000)} Wh`
+  ? `${Math.round(m.kwh * 1000)} W`
   : `${m.kwh} kWh`;
 const rangeKm = (m: BatteryModel, soc = 1) => Math.max(0, Math.round((m.kwh * 1000 * 0.9 * soc) / WHKM[m.vehicle] / 5) * 5);
 /* e-rickshaw range is quoted as a band, not a single number */
