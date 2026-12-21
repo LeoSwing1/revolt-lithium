@@ -966,7 +966,7 @@ html{scrollbar-gutter:stable}
    outline so each icon reads at a glance on both light and dark sections. */
 .rmark{font-size:.52em;line-height:0;vertical-align:super;margin-left:.08em;opacity:.9}
 
-.hero-brands img,.brand-chip img{height:46px;width:auto;object-fit:contain}
+
 
 .ico{background:linear-gradient(145deg,#FFF3C9 0%,#D8F3A8 100%);
      color:#1D6E3C;border:2px solid rgba(29,110,60,.22);
@@ -994,3 +994,21 @@ html{scrollbar-gutter:stable}
 .tnc-star{font-size:.55em;vertical-align:super;margin-left:.1em;
   color:var(--mute);text-decoration:none}
 .tnc-star:hover{text-decoration:underline}
+
+
+/* ---- brand lockups: bigger, left aligned, registered mark riding high ---- */
+.hero-brands img{height:64px;width:auto}
+.hero-brands a{align-items:flex-start;padding:.75rem 1.1rem .75rem .85rem}
+.hero-brands small{align-self:center}
+
+/* the mark sits at the top-left corner of the logo, not centred beside it */
+.hb-logo{position:relative;display:inline-flex;align-items:flex-start;flex:none}
+.hb-logo .rmark{position:static;margin-left:.1em;margin-top:.15em;font-size:.9rem;
+  line-height:1;vertical-align:top;opacity:.95;color:inherit}
+
+/* brand cards: the client wants these larger again */
+.brand-logo{height:112px}
+@media (max-width:640px){.brand-logo{height:88px}.hero-brands img{height:52px}}
+
+.brand-lock{align-items:flex-start}
+.brand-lock .rmark{font-size:1.05rem;margin-top:.25em;color:#fff}
