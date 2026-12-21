@@ -248,7 +248,7 @@ body.lock{overflow:hidden}
 .stage.paused .stage-dots button::after{animation-play-state:paused}
 @keyframes fill{from{transform:scaleX(0)}to{transform:scaleX(1)}}
 /* stats rail */
-.rail{margin-top:clamp(40px,6vw,72px);border-top:1px solid var(--line-dark);display:grid;grid-template-columns:repeat(4,1fr)}
+.rail{margin-top:clamp(40px,6vw,72px);border-top:1px solid var(--line-dark);display:grid;grid-auto-flow:column;grid-auto-columns:1fr}
 .rail div{padding:1.5rem 1.25rem 1.75rem 0}
 .rail div+div{padding-left:1.25rem;border-left:1px solid var(--line-dark)}
 .rail b{display:block;font-family:var(--display);font-stretch:115%;font-weight:600;font-size:clamp(1.6rem,1.2rem + 1.4vw,2.4rem);color:#fff;line-height:1}
@@ -257,7 +257,7 @@ body.lock{overflow:hidden}
   .hero-grid{grid-template-columns:1fr;min-height:0}
   .hero h1{max-width:16ch}
   .stage{max-width:520px;margin-inline:auto;aspect-ratio:1/.92}
-  .rail{grid-template-columns:1fr 1fr}
+  .rail{grid-auto-flow:row;grid-template-columns:1fr 1fr}
   .rail div:nth-child(3){padding-left:0;border-left:0}
   .rail div:nth-child(n+3){border-top:1px solid var(--line-dark)}
 }
