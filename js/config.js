@@ -6,7 +6,7 @@ window.REVOLT_CONFIG = {
   siteUrl: 'https://www.livgreenlithium.com',          // canonical domain (from brochure)
   business: {
     name: 'Revolt Lithium Energy Solutions',
-    phones: ['+919756073477', '+919990138500'],        // shown everywhere on the site
+    phones: ['+919756073477', '+919411821060'],        // shown everywhere on the site
     whatsapp: '919756073477',                           // confirm this number is on WhatsApp
     email: 'livgreenlithium@gmail.com',
     owner: 'Muhammad Sajid',

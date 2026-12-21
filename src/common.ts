@@ -107,7 +107,7 @@ export async function submitLead(f: HTMLFormElement, data: Record<string, any>, 
     f.reset(); (window as any).turnstile?.reset?.();
   } else {
     st.className = 'status fail';
-    st.innerHTML = `Our email service didn't confirm your request, so nothing was sent. Send the same details on WhatsApp and we'll reply there:<br><a href="${waLink(o.wa(d))}" target="_blank" rel="noopener">Send on WhatsApp</a> &nbsp;or call <a href="tel:+919756073477">97560 73477</a> / <a href="tel:+919990138500">99901 38500</a>`;
+    st.innerHTML = `Our email service didn't confirm your request, so nothing was sent. Send the same details on WhatsApp and we'll reply there:<br><a href="${waLink(o.wa(d))}" target="_blank" rel="noopener">Send on WhatsApp</a> &nbsp;or call <a href="tel:+919756073477">97560 73477</a> / <a href="tel:+919411821060">94118 21060</a>`;
     track('lead_fallback', { form: d.kind });
   }
 }

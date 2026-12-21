@@ -15,7 +15,7 @@ import { CATALOG, GST_RATE, QUOTE_VALID_DAYS } from './catalog.js';
 const E = process.env;
 const SITE = (E.SITE_URL || 'https://www.livgreenlithium.com').replace(/\/$/, '');
 const sha = v => createHash('sha256').update(String(v).trim().toLowerCase()).digest('hex');
-const PHONES = ['97560 73477', '99901 38500'];
+const PHONES = ['97560 73477', '94118 21060'];
 const hits = new Map();                                   // basic per-IP rate limit (5 / 10 min / instance)
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const inr = n => '₹' + Math.round(n).toLocaleString('en-IN');

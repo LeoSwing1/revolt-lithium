@@ -11,11 +11,23 @@ const $$ = <T extends Element = HTMLElement>(s: string, r: ParentNode = document
 const inr = (n: number) => '₹' + Math.round(n).toLocaleString('en-IN');
 const WHKM: Record<string, number> = { rickshaw: 50, twowheeler: 28 };
 const isInv = (m: BatteryModel) => m.vehicle === 'inverter';
+/* both brands are registered, so the mark rides with the name */
+const brandR = (b: string) => `${b}<sup class="rmark">&reg;</sup>`;
+
+/* e-2 wheeler packs are quoted in watt-hours, the rest in kWh */
+const energy = (m: BatteryModel) => m.vehicle === 'twowheeler'
+  ? `${Math.round(m.kwh * 1000)} Wh`
+  : `${m.kwh} kWh`;
 const rangeKm = (m: BatteryModel, soc = 1) => Math.max(0, Math.round((m.kwh * 1000 * 0.9 * soc) / WHKM[m.vehicle] / 5) * 5);
+/* e-rickshaw range is quoted as a band, not a single number */
+const rangeTxt = (m: BatteryModel, soc = 1) => {
+  const r = rangeKm(m, soc);
+  return m.vehicle === 'rickshaw' ? `${Math.max(0, r - 5)}\u2013${r + 5} km` : `\u2248${r} km`;
+};
 const backupHr = (m: BatteryModel, soc = 1, watts = 500) => Math.round((m.kwh * 1000 * 0.9 * soc * 0.92) / watts * 10) / 10;
-const perf = (m: BatteryModel, soc = 1) => isInv(m) ? { v: `≈${backupHr(m, soc)} hr`, l: 'backup at 500 W' } : { v: `≈${rangeKm(m, soc)} km`, l: 'range per charge' };
+const perf = (m: BatteryModel, soc = 1) => isInv(m) ? { v: `≈${backupHr(m, soc)} hr`, l: 'backup at 500 W' } : { v: rangeTxt(m, soc), l: 'range per charge' };
 const useText = (m: BatteryModel) => m.vehicle === 'rickshaw' ? 'E-rickshaw' : m.vehicle === 'twowheeler' ? 'E-scooter, e-bike' : (m.v >= 96 ? 'Solar & energy storage' : 'Home, office and solar inverters');
-const catName: Record<string, string> = { rickshaw: 'E-Rickshaw', twowheeler: 'E-2 Wheeler', inverter: 'Inverter & Solar' };
+const catName: Record<string, string> = { twowheeler: 'E-2 Wheeler', inverter: 'Inverter & Solar', rickshaw: 'E-Rickshaw' };
 const label = (m: BatteryModel) => `${m.brand} ${m.code}`;
 const pageUrl = (id: string) => `batteries/${(SLUGS as Record<string, string>)[id]}/`;
 const NO_ALPHA = new Set(['lg-5112']);                       // brochure artwork: framed studio image instead of a cut-out
@@ -29,7 +41,7 @@ import('./common').then(m => m.initCommon());
 
 /* ================= hero stage ================= */
 {
-  const FEAT = ['rt-5376', 'lg-6032', 'rt-5040', 'lg-2688', 'rt-6030'].filter(id => MODELS[id]);
+  const FEAT = ['lg-6032', 'rt-5040', 'rt-6030', 'lg-2688', 'rt-5376'].filter(id => MODELS[id]);
   const wrap = $('#stage-items'), dots = $('#stage-dots'), stage = $('#stage');
   // first slide is server-rendered in home.html (fast LCP); the rest are added here
   wrap.insertAdjacentHTML('beforeend', FEAT.slice(1).map(id => `<div class="stage-item" aria-hidden="true"><img src="${cut(id)}" alt="${label(MODELS[id])} ${MODELS[id].v}V ${MODELS[id].ah}Ah" width="1000" height="750" loading="lazy" decoding="async"></div>`).join(''));
@@ -42,7 +54,7 @@ import('./common').then(m => m.initCommon());
     btns.forEach((b, k) => { b.setAttribute('aria-current', String(k === cur)); if (k === cur) { b.style.animation = 'none'; void b.offsetWidth; b.style.animation = ''; } });
     $('#st-kind').textContent = `${m.brand} · ${catName[m.vehicle]}`;
     $('#st-name').textContent = m.code;
-    $('#st-specs').innerHTML = `<span>${m.v} V</span><span>${m.ah} Ah</span><span>${m.kwh} kWh</span><span>${m.warranty} mo warranty</span>`;
+    $('#st-specs').innerHTML = `<span>${m.v} V</span><span>${m.ah} Ah</span><span>${energy(m)}</span><span>${m.warranty} mo warranty</span>`;
   };
   const play = () => { clearInterval(timer); if (!reduce) timer = window.setInterval(() => show(cur + 1), 5000); };
   btns.forEach((b, i) => b.addEventListener('click', () => { show(i); play(); }));
@@ -53,17 +65,20 @@ import('./common').then(m => m.initCommon());
 }
 
 /* ================= showcase ================= */
-let cat = 'rickshaw', sel = 'rt-5376';
+let cat = 'twowheeler', sel = 'lg-6032';
 const DEFAULT: Record<string, string> = { rickshaw: 'rt-5376', twowheeler: 'lg-6032', inverter: 'rt-2688' };
-['rickshaw', 'twowheeler', 'inverter'].forEach(c => { const el = $('#cnt-' + c); if (el) el.textContent = String(ids.filter(id => MODELS[id].vehicle === c).length); });
+['twowheeler', 'inverter', 'rickshaw'].forEach(c => { const el = $('#cnt-' + c); if (el) el.textContent = String(ids.filter(id => MODELS[id].vehicle === c).length); });
 
 function renderList() {
   $('#pick-list').innerHTML = ids.filter(id => MODELS[id].vehicle === cat).map(id => {
     const m = MODELS[id];
-    return `<button class="pick" type="button" role="option" data-pick="${id}" aria-selected="${id === sel}">
+    return `<div class="pick-row">
+      <button class="pick" type="button" role="option" data-pick="${id}" aria-selected="${id === sel}">
       <img src="${thumb(id)}" alt="" width="84" height="64" loading="lazy" decoding="async">
-      <span><span class="bt ${m.brand}">${m.brand}</span><b>${m.code}</b><small>${useText(m)}</small></span>
-      <span class="v">${m.v} V<br>${m.ah} Ah</span></button>`;
+      <span><span class="bt ${m.brand}">${brandR(m.brand)}</span><b>${m.code}</b><small>${useText(m)}</small></span>
+      <span class="v">${m.v} V<br>${m.ah} Ah</span></button>
+      <a class="pick-go" href="${pageUrl(id)}" aria-label="Open the ${m.brand} ${m.code} page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></a>
+    </div>`;
   }).join('');
 }
 function renderFeature(animate = true) {
@@ -76,7 +91,7 @@ function renderFeature(animate = true) {
     $('#f-kind').textContent = `${catName[m.vehicle]} · ${m.kind}`;
     $('#f-name').textContent = `${m.code} — ${m.v}V ${m.ah}Ah`;
     const bt = $('#f-bt'); bt.className = 'bt ' + m.brand; bt.textContent = m.brand;
-    $('#f-specs').innerHTML = [['Voltage', `${m.v} V`], ['Capacity', `${m.ah} Ah`], ['Energy', `${m.kwh} kWh`], ['Chemistry', 'LiFePO4'], ['Warranty', `${m.warranty} months`], [isInv(m) ? 'Backup at 500 W' : 'Approx. range', p.v.replace('≈', '≈ ')]]
+    $('#f-specs').innerHTML = [['Voltage', `${m.v} V`], ['Capacity', `${m.ah} Ah`], ['Energy', energy(m)], ['Chemistry', 'LiFePO4'], ['Warranty', `${m.warranty} months`], [isInv(m) ? 'Backup at 500 W' : 'Approx. range', p.v.replace('≈', '≈ ')]]
       .map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('');
     $<HTMLAnchorElement>('#f-page').href = pageUrl(sel);
     $<HTMLAnchorElement>('#f-quote').dataset.quote = sel;
@@ -125,13 +140,13 @@ $$('[data-showbrand]').forEach(b => b.addEventListener('click', () => {
 const finder = $('#cmp');
 finder.innerHTML = ids.map((id, i) => {
   const m = MODELS[id];
-  const perf = isInv(m) ? `<b>≈${backupHr(m)} hr</b> backup at 500 W` : `<b>≈${rangeKm(m)} km</b> per charge`;
+  const perf = isInv(m) ? `<b>≈${backupHr(m)} hr</b> backup at 500 W` : `<b>${rangeTxt(m)}</b> per charge`;
   return `<li class="fc" data-cat="${m.vehicle}" data-brand="${m.brand}" data-v="${m.v}" data-kwh="${m.kwh}" data-w="${m.warranty}" data-i="${i}">
     <a class="fc-img ${m.brand}${NO_ALPHA.has(id) ? ' photo' : ''}" href="${pageUrl(id)}" tabindex="-1" aria-hidden="true"><img src="${cut(id)}" alt="""" loading="lazy" decoding="async" width="400" height="300"></a>
     <div class="fc-b">
-      <div class="fc-top"><span class="bt ${m.brand}">${m.brand}</span><small>${catName[m.vehicle]}</small></div>
+      <div class="fc-top"><span class="bt ${m.brand}">${brandR(m.brand)}</span><small>${catName[m.vehicle]}</small></div>
       <h3><a href="${pageUrl(id)}">${m.code}</a></h3>
-      <dl class="fc-specs"><div><dt>Voltage</dt><dd>${m.v} V</dd></div><div><dt>Capacity</dt><dd>${m.ah} Ah</dd></div><div><dt>Energy</dt><dd>${m.kwh} kWh</dd></div></dl>
+      <dl class="fc-specs"><div><dt>Voltage</dt><dd>${m.v} V</dd></div><div><dt>Capacity</dt><dd>${m.ah} Ah</dd></div><div><dt>Energy</dt><dd>${energy(m)}</dd></div></dl>
       <p class="fc-perf">${perf}<span>${m.warranty} mo warranty</span></p>
       <div class="fc-act"><a class="btn btn--sm" href="${pageUrl(id)}">Details</a><a class="btn btn--sm btn--lime" href="#quote" data-quote="${id}">Get quote</a></div>
     </div></li>`;
@@ -164,7 +179,7 @@ function openProduct(id: string) {
   const m = MODELS[id]; if (!m) return;
   const img = $<HTMLImageElement>('#dlg-img'); img.src = cut(id); img.alt = `${label(m)} studio view`;
   const rows: [string, string][] = [
-    ['Brand', m.brand], ['Model', m.code], ['Use', useText(m)], ['Chemistry', 'Lithium ferrophosphate (LiFePO4)'], ['Nominal voltage', `${m.v} V`], ['Capacity', `${m.ah} Ah`], ['Energy', `${m.kwh} kWh`],
+    ['Brand', m.brand], ['Model', m.code], ['Use', useText(m)], ['Chemistry', 'Lithium ferrophosphate (LiFePO4)'], ['Nominal voltage', `${m.v} V`], ['Capacity', `${m.ah} Ah`], ['Energy', energy(m)],
     [isInv(m) ? 'Approx. backup' : 'Approx. range', isInv(m) ? `${backupHr(m)} hr at 500 W, ${backupHr(m, 1, 1000)} hr at 1000 W` : `${rangeKm(m)} km per charge`], ['Warranty', `${m.warranty} months`],
     ['BMS protection', 'Over/under voltage, over-discharge, short circuit, charge and discharge over-temperature, low-battery shut-down'],
     ...(m.bluetooth ? [['Smart BMS', 'Bluetooth app: live cell voltage and temperature']] as [string, string][] : []),
@@ -172,7 +187,7 @@ function openProduct(id: string) {
     ...(m.display ? [['Display', 'Built-in screen with charge level and pack status']] as [string, string][] : []),
     ...(m.fullSpec ? [['Configuration', '16S1P prismatic, 44 ± 1 kg'], ['Charging', '20 A standard, 25 A max (≈4–5 hr)']] as [string, string][] : [])
   ];
-  $('#dlg-body').innerHTML = `<div><span class="bt ${m.brand}">${m.brand}</span><h3 id="dlg-title" style="font-size:clamp(1.4rem,1.1rem + 1vw,1.9rem)">${m.code} ${m.v}V ${m.ah}Ah</h3><p class="note" style="margin-top:.3rem">${catName[m.vehicle]} · ${m.kind}</p></div>
+  $('#dlg-body').innerHTML = `<div><span class="bt ${m.brand}">${brandR(m.brand)}</span><h3 id="dlg-title" style="font-size:clamp(1.4rem,1.1rem + 1vw,1.9rem)">${m.code} ${m.v}V ${m.ah}Ah</h3><p class="note" style="margin-top:.3rem">${catName[m.vehicle]} · ${m.kind}</p></div>
     ${m.note ? `<p>${m.note}</p>` : ''}
     <figure class="real"><img src="${m.photo}" alt="Actual photo of ${label(m)} at our assembly floor" loading="lazy" width="88" height="66"><figcaption>Actual product photo from our assembly floor</figcaption></figure>
     <table class="spec"><tbody>${rows.map(([k, v]) => `<tr><th scope="row">${k}</th><td>${v}</td></tr>`).join('')}</tbody></table>
@@ -377,7 +392,7 @@ qf.addEventListener('submit', async e => {
     const fd: Record<string, any> = Object.fromEntries(new FormData(df));
     await submitLead(df, { kind: 'dealer', buyer: 'Dealer / distributor', model: 'help', modelName: 'Dealership', qty: 1, ...fd }, {
       button: $<HTMLButtonElement>('button[type=submit]', df), idle: 'Send dealer enquiry',
-      ok: d => `Thank you, ${String(d.name).replace(/</g, '')}. Your dealer enquiry for ${String(d.city).replace(/</g, '')} has reached our team, and a confirmation is on its way to your email. We'll call you from 99901 38500.`,
+      ok: d => `Thank you, ${String(d.name).replace(/</g, '')}. Your dealer enquiry for ${String(d.city).replace(/</g, '')} has reached our team, and a confirmation is on its way to your email. We'll call you from 94118 21060.`,
       wa: d => `Dealer enquiry\nName: ${d.name}\nBusiness: ${d.business || '-'}\nMobile: ${d.phone}\nEmail: ${d.email}\nCity: ${d.city}\nCurrent business: ${d.dealerType}\n${d.message ? 'Note: ' + d.message : ''}`,
       event: d => ['generate_lead', { lead_type: 'dealer', city: d.city, value: 1, currency: 'INR' }]
     });

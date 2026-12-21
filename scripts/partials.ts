@@ -21,13 +21,13 @@ const groups = (c: Ctx) => ([
 const a = (c: Ctx, hash: string) => (c.home ? '' : c.rel) + hash;   // section anchors resolve to the homepage from sub-pages
 
 export const MARK = '<svg class="bm-o" viewBox="0 0 80 80" aria-hidden="true" focusable="false"><circle cx="40" cy="40" r="31" class="bm-track"/><circle cx="40" cy="40" r="31" class="bm-arc" pathLength="100"/><path d="M45 17 29.5 43H40l-4 20 16.5-27H42z" class="bm-bolt"/></svg>';
-export const brandmark = (tag = true) => `<span class="bm"><span class="bm-w" aria-hidden="true">REV${MARK}LT</span><span class="vh">REVOLT</span>${tag ? '<small>LiFePO4 BATTERIES · MADE IN INDIA</small>' : ''}</span>`;
+export const brandmark = (tag = true) => `<span class="bm"><span class="bm-w" aria-hidden="true">REV${MARK}LT</span><span class="vh">REVOLT</span>${tag ? '<small>ENERGY SOLUTIONS · INDIA</small>' : ''}</span>`;
 
 const SEGS = Array.from({ length: 24 }, (_, i) => `<i style="--i:${i}"><b></b></i>`).join('');
 const BOLT = '<svg class="g-bolt" viewBox="0 0 40 56" aria-hidden="true"><path d="M27 1 3 33h15l-5 22L37 21H22z"/></svg>';
 export const GAUGE = (cls: string) => `<div class="g ${cls}"><span class="g-glow"></span><span class="g-ring">${SEGS}</span><span class="g-spin"><em></em></span>${BOLT}</div>`;
 export const BOOT = `<div id="boot" aria-hidden="true"><div class="boot-in">${GAUGE('g-boot')}<span class="boot-zap z1"></span><span class="boot-zap z2"></span><span class="boot-zap z3"></span><span class="boot-zap z4"></span>
-<div class="boot-word">REVOLT</div><div class="boot-tag">LiFePO4 BATTERIES · MADE IN INDIA</div></div></div>
+<div class="boot-word">REVOLT</div><div class="boot-tag">ENERGY SOLUTIONS · INDIA</div></div></div>
 <script>(function(){var b=document.getElementById('boot');if(matchMedia('(prefers-reduced-motion: reduce)').matches){b.parentNode.removeChild(b);return}setTimeout(function(){b.parentNode&&b.parentNode.removeChild(b)},2400)})();</script>`;
 export const PL = (home: boolean) => `<div id="pl" class="${home ? '' : 'pl-load'}" aria-hidden="true">${GAUGE('g-pl')}</div>${home ? '' : `<script>(function(){var p=document.getElementById('pl');try{if(sessionStorage.getItem('rv-nav')){sessionStorage.removeItem('rv-nav');p.className='pl-fast'}}catch(e){}if(matchMedia('(prefers-reduced-motion: reduce)').matches){p.className=''}})();</script>`}`;
 export function header(c: Ctx): string {
@@ -75,7 +75,7 @@ export function header(c: Ctx): string {
   </nav>
   <div class="drawer-foot">
     <a class="btn btn--lime btn--block" href="${a(c, '#quote')}" data-track="cta_quote" data-i18n="quote">Get a Quotation</a>
-    <div class="phones"><a href="tel:+919756073477" data-track="call"><small data-i18n="call">Sales</small>97560 73477</a><a href="tel:+919990138500" data-track="call"><small>Dealers</small>99901 38500</a></div>
+    <div class="phones"><a href="tel:+919756073477" data-track="call"><small data-i18n="call">Sales</small>97560 73477</a><a href="tel:+919411821060" data-track="call"><small>Dealers</small>94118 21060</a></div>
   </div>
 </div>`;
 }
@@ -94,7 +94,7 @@ export function footer(c: Ctx): string {
       <div><p class="h4">Batteries</p><ul><li><a href="${r}e-rickshaw-battery/">E-rickshaw</a></li><li><a href="${r}e-scooter-battery/">E-2 wheeler</a></li><li><a href="${r}lithium-inverter-battery/">Inverter &amp; solar</a></li><li><a href="${a(c, '#specs')}">Compare all models</a></li></ul></div>
       <div><p class="h4">Brands</p><ul><li><a href="${r}livgreen/">Livgreen</a></li><li><a href="${r}redtuff/">Redtuff</a></li><li><a href="${a(c, '#brands')}">Revolt RLES</a></li></ul>
         <p class="h4" style="margin-top:22px">Company</p><ul><li><a href="${a(c, '#quality')}">Quality &amp; manufacturing</a></li><li><a href="${a(c, '#dealers')}">Dealer network</a></li><li><a href="${r}guides/">Buying guides</a></li><li><a href="${a(c, '#calculators')}">Calculators</a></li></ul></div>
-      <div><p class="h4">Contact</p><ul><li><a href="tel:+919756073477" data-track="call">+91 97560 73477</a></li><li><a href="tel:+919990138500" data-track="call">+91 99901 38500</a></li><li><a href="mailto:${c.cfg.business.email}" data-track="email">${c.cfg.business.email}</a></li><li><a data-review hidden href="#" target="_blank" rel="noopener">Review us on Google</a></li></ul></div>
+      <div><p class="h4">Contact</p><ul><li><a href="tel:+919756073477" data-track="call">+91 97560 73477</a></li><li><a href="tel:+919411821060" data-track="call">+91 94118 21060</a></li><li><a href="mailto:${c.cfg.business.email}" data-track="email">${c.cfg.business.email}</a></li><li><a data-review hidden href="#" target="_blank" rel="noopener">Review us on Google</a></li></ul></div>
       <div><p class="h4">Location</p><p>Showroom: Railway Under Pass, Sandhawali Road, Muzaffarnagar, UP 251003</p><p style="margin-top:.6rem">Registered office: 581, Brahmapuri, Civil Line Uttari, Muzaffarnagar, UP 251001</p><p style="margin-top:.6rem"><a href="https://www.google.com/maps/search/?api=1&amp;query=Railway+Under+Pass+Sandhawali+Road+Muzaffarnagar+251003" target="_blank" rel="noopener" data-track="directions">Get directions</a></p></div>
     </div>
     <div class="ftr-bot"><span>© <span id="yr">${new Date().getFullYear()}</span> Revolt Lithium Energy Solutions. Livgreen and Redtuff are brands of Revolt Lithium Energy Solutions.</span>

@@ -358,7 +358,7 @@ body.lock{overflow:hidden}
 .brand.lg::before{background:linear-gradient(180deg,rgba(6,48,44,.15) 0%,rgba(6,48,44,.65) 45%,#06302C 88%)}
 .brand.rt::before{background:linear-gradient(180deg,rgba(18,20,24,.1) 0%,rgba(18,20,24,.65) 45%,#121417 88%)}
 .brand-b{padding:clamp(24px,3.5vw,44px);display:grid;gap:16px;color:#E3ECE8}
-.brand-logo{height:64px;width:auto;object-fit:contain;object-position:left}
+.brand-logo{height:92px;width:auto;object-fit:contain;object-position:left}
 .brand .tagline{font-family:var(--display);font-stretch:112%;font-size:clamp(1.4rem,1.1rem + 1vw,2rem);font-weight:600;color:#fff;line-height:1.1}
 .brand .tagline em{font-style:normal;color:var(--lg-leaf)}
 .brand.rt .tagline em{color:var(--rt-lime)}
@@ -947,3 +947,50 @@ html{scrollbar-gutter:stable}
 @media (prefers-reduced-motion:reduce){#boot,#pl{display:none!important}}
 /* safety net: if an old build's boot markup (single big SVG) is still in the HTML, never show it as a black disc */
 #boot svg:not(.g-bolt){display:none}
+
+
+/* ---- battery list: select in place, or follow the arrow to its own page -- */
+.pick-row{position:relative;display:block}
+.pick-row .pick{padding-right:46px}
+.pick-go{position:absolute;right:8px;top:50%;transform:translateY(-50%);
+  display:grid;place-items:center;width:30px;height:30px;border-radius:50%;
+  color:var(--midnight);background:var(--grey);border:1.5px solid var(--line);
+  transition:background .18s,border-color .18s,transform .18s var(--ease)}
+.pick-go svg{width:16px;height:16px}
+.pick-go:hover,.pick-go:focus-visible{background:var(--lime,#C8F031);border-color:var(--midnight);
+  transform:translateY(-50%) translateX(2px)}
+
+
+/* ---- client asks: brands bigger, icons in full colour -------------------
+   One multicolour set instead of the single flat grey, with a stronger
+   outline so each icon reads at a glance on both light and dark sections. */
+.rmark{font-size:.52em;line-height:0;vertical-align:super;margin-left:.08em;opacity:.9}
+
+.hero-brands img,.brand-chip img{height:46px;width:auto;object-fit:contain}
+
+.ico{background:linear-gradient(145deg,#FFF3C9 0%,#D8F3A8 100%);
+     color:#1D6E3C;border:2px solid rgba(29,110,60,.22);
+     box-shadow:0 2px 0 rgba(29,110,60,.10)}
+.ico svg{width:24px;height:24px;stroke-width:2.3}
+
+/* each icon in a row takes the next colour, so a list never reads as one block */
+.trust li:nth-child(5n+1) .ico,.feat li:nth-child(5n+1) .ico,.place:nth-child(5n+1) .ico,.point:nth-child(5n+1) .ico
+  {background:linear-gradient(145deg,#FFE9A8,#FFC629);color:#6B4A00;border-color:rgba(107,74,0,.28)}
+.trust li:nth-child(5n+2) .ico,.feat li:nth-child(5n+2) .ico,.place:nth-child(5n+2) .ico,.point:nth-child(5n+2) .ico
+  {background:linear-gradient(145deg,#CFF3D2,#7ED957);color:#14532D;border-color:rgba(20,83,45,.28)}
+.trust li:nth-child(5n+3) .ico,.feat li:nth-child(5n+3) .ico,.place:nth-child(5n+3) .ico,.point:nth-child(5n+3) .ico
+  {background:linear-gradient(145deg,#CDE7FF,#54A9F5);color:#0B3C6B;border-color:rgba(11,60,107,.28)}
+.trust li:nth-child(5n+4) .ico,.feat li:nth-child(5n+4) .ico,.place:nth-child(5n+4) .ico,.point:nth-child(5n+4) .ico
+  {background:linear-gradient(145deg,#FFD6D1,#FF6B5A);color:#7A1F14;border-color:rgba(122,31,20,.28)}
+.trust li:nth-child(5n+5) .ico,.feat li:nth-child(5n+5) .ico,.place:nth-child(5n+5) .ico,.point:nth-child(5n+5) .ico
+  {background:linear-gradient(145deg,#E7D6FF,#A074F0);color:#3B1F6B;border-color:rgba(59,31,107,.28)}
+
+/* the divider between sections picks up the same colours instead of flat grey */
+.sec + .sec::before,.rail::after{content:"";display:block;height:3px;border-radius:3px;
+  background:linear-gradient(90deg,#FFC629,#7ED957,#54A9F5,#FF6B5A,#A074F0);
+  opacity:.9;margin:0 auto}
+.rail::after{margin-top:18px;max-width:420px}
+
+.tnc-star{font-size:.55em;vertical-align:super;margin-left:.1em;
+  color:var(--mute);text-decoration:none}
+.tnc-star:hover{text-decoration:underline}

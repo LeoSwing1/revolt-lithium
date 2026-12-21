@@ -1,1 +1,1 @@
-import{a as o}from"./chunks/chunk-CVVTRIOE.js";import{a as t,g as i}from"./chunks/chunk-P533SKF4.js";i();o(".fx");var m=document.body.dataset.product;m&&t("view_item",{item_id:m,source:"product_page"});
+import{a as o}from"./chunks/chunk-CVVTRIOE.js";import{a as t,g as i}from"./chunks/chunk-ZG6E4QCP.js";i();o(".fx");var m=document.body.dataset.product;m&&t("view_item",{item_id:m,source:"product_page"});
