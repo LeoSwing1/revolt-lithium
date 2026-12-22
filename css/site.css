@@ -1075,3 +1075,5 @@ html{scrollbar-gutter:stable}
 .rail::after{grid-column:1/-1}
 @media (max-width:960px){.rail{grid-template-columns:1fr 1fr}}
 .pick[aria-pressed="true"]{border-color:var(--midnight);box-shadow:var(--sh-1)}
+/* stats rail: each figure centred in its column */
+.rail div,.rail div+div{text-align:center;padding-left:1.25rem;padding-right:1.25rem}
