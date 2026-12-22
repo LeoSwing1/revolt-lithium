@@ -44,7 +44,7 @@ import('./common').then(m => m.initCommon());
 
 /* ================= hero stage ================= */
 {
-  const FEAT = ['lg-6032', 'rt-5040', 'rt-6030', 'lg-2688', 'rt-5376'].filter(id => MODELS[id]);
+  const FEAT = ['lg-6032', 'lg-5112', 'rt-5040', 'rt-2688', 'lg-6045', 'lg-2688', 'rt-7232']   // hero: only packs from the real shoot, one per brand and category in turn.filter(id => MODELS[id]);
   const wrap = $('#stage-items'), dots = $('#stage-dots'), stage = $('#stage');
   // first slide is server-rendered in home.html (fast LCP); the rest are added here
   wrap.insertAdjacentHTML('beforeend', FEAT.slice(1).map(id => `<div class="stage-item" aria-hidden="true"><img src="${cut(id)}" srcset="${srcset(id)}" sizes="(max-width: 900px) 90vw, 560px" alt="${label(MODELS[id])} ${MODELS[id].v}V ${MODELS[id].ah}Ah" width="1000" height="750" loading="lazy" decoding="async"></div>`).join(''));
