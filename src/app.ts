@@ -47,12 +47,14 @@ import('./common').then(m => m.initCommon());
   const FEAT = ['lg-6032', 'lg-5112', 'rt-5040', 'rt-2688', 'lg-6045', 'lg-2688', 'rt-7232']   // hero: only packs from the real shoot, one per brand and category in turn.filter(id => MODELS[id]);
   const wrap = $('#stage-items'), dots = $('#stage-dots'), stage = $('#stage');
   // first slide is server-rendered in home.html (fast LCP); the rest are added here
-  wrap.insertAdjacentHTML('beforeend', FEAT.slice(1).map(id => `<div class="stage-item" aria-hidden="true"><img src="${cut(id)}" srcset="${srcset(id)}" sizes="(max-width: 900px) 90vw, 560px" alt="${label(MODELS[id])} ${MODELS[id].v}V ${MODELS[id].ah}Ah" width="1000" height="750" loading="lazy" decoding="async"></div>`).join(''));
+  wrap.insertAdjacentHTML('beforeend', FEAT.slice(1).map(id => `<div class="stage-item" aria-hidden="true"><img decoding="async" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-src="${cut(id)}" data-srcset="${srcset(id)}" sizes="(max-width: 900px) 90vw, 560px" alt="${label(MODELS[id])} ${MODELS[id].v}V ${MODELS[id].ah}Ah" width="1000" height="750" loading="lazy" decoding="async"></div>`).join(''));
   dots.innerHTML = FEAT.map((id, i) => `<button type="button" role="tab" aria-label="${label(MODELS[id])}" aria-current="${i === 0}"></button>`).join('');
   const items = $$('.stage-item', wrap), btns = $$<HTMLButtonElement>('button', dots);
   let cur = 0, timer = 0;
   const show = (i: number) => {
     cur = (i + FEAT.length) % FEAT.length; const m = MODELS[FEAT[cur]];
+    // slides load only when they are about to be shown (this one and the next), never all at page load
+    [cur, (cur + 1) % FEAT.length].forEach(k => { const im = items[k]?.querySelector<HTMLImageElement>('img[data-src]'); if (im) { im.srcset = im.dataset.srcset!; im.src = im.dataset.src!; im.removeAttribute('data-src'); } });
     items.forEach((el, k) => { el.classList.toggle('on', k === cur); el.setAttribute('aria-hidden', String(k !== cur)); });
     btns.forEach((b, k) => { b.setAttribute('aria-current', String(k === cur)); if (k === cur) { b.style.animation = 'none'; void b.offsetWidth; b.style.animation = ''; } });
     $('#st-kind').textContent = `${m.brand} · ${catName[m.vehicle]}`;
@@ -170,7 +172,7 @@ finder.innerHTML = ids.map((id, i) => {
   const m = MODELS[id];
   const perf = isInv(m) ? `<b>≈${backupHr(m)} hr</b> backup at 500 W` : `<b>${rangeTxt(m)}</b> per charge`;
   return `<li class="fc" data-cat="${m.vehicle}" data-brand="${m.brand}" data-v="${m.v}" data-kwh="${m.kwh}" data-w="${m.warranty}" data-i="${i}">
-    <a class="fc-img ${m.brand}${NO_ALPHA.has(id) ? ' photo' : ''}" href="${pageUrl(id)}" tabindex="-1" aria-hidden="true"><img src="${cut(id)}" srcset="${srcset(id)}" sizes="(max-width: 640px) 108px, (max-width: 1100px) 45vw, 300px" alt="""" loading="lazy" decoding="async" width="400" height="300"></a>
+    <a class="fc-img ${m.brand}${NO_ALPHA.has(id) ? ' photo' : ''}" href="${pageUrl(id)}" tabindex="-1" aria-hidden="true"><img src="${cut(id)}" srcset="${srcset(id)}" sizes="(max-width: 640px) 92vw, (max-width: 1100px) 45vw, 300px" alt="""" loading="lazy" decoding="async" width="400" height="300"></a>
     <div class="fc-b">
       <div class="fc-top"><span class="bt ${m.brand}">${brandR(m.brand)}</span><small>${catName[m.vehicle]}</small></div>
       <h3><a href="${pageUrl(id)}">${m.code}</a></h3>

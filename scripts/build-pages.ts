@@ -86,9 +86,9 @@ ${verifyMeta(CFG)}
 <meta property="og:title" content="${esc(o.title)}"><meta property="og:description" content="${esc(o.desc)}"><meta property="og:url" content="${url}">
 <meta property="og:image" content="${og}"><meta property="og:locale" content="en_IN"><meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="${rel}favicon.svg" type="image/svg+xml"><link rel="manifest" href="${rel}site.webmanifest">
-<link rel="preload" href="${rel}fonts/archivo-latin-wdth-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="${rel}fonts/figtree-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="${rel}css/site.css">
+<link rel="preload" href="${rel}fonts/archivo-sub.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="${rel}fonts/figtree-sub.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="${rel}css/site.min.css">
 ${o.schema.map(ld).join('\n')}
 <script>document.documentElement.classList.add('js')</script>
 <script defer src="${rel}js/config.js"></script>
@@ -280,4 +280,4 @@ ${sitemap.map(([p, pr]) => { const id = ids.find(i => p === `/batteries/${slug(i
 </urlset>
 `);
 writeFileSync('scripts/slugs.json', JSON.stringify(Object.fromEntries(ids.map(i => [i, slug(i)])), null, 1));
-console.log(`pages: ${sitemap.length} urls`, existsSync('css/site.css') ? 'css ok' : '');
+console.log(`pages: ${sitemap.length} urls`, existsSync('css/site.min.css') ? 'css ok' : '');

@@ -16,7 +16,7 @@
     "three": "^0.170.0"
   },
   "scripts": {
-    "build": "npx esbuild src/app.ts src/page.ts --bundle --splitting --format=esm --outdir=js --minify --target=es2020 --chunk-names=chunks/[name]-[hash] --legal-comments=none && npx tsx scripts/build-pages.ts",
+    "build": "npx esbuild src/app.ts src/page.ts --bundle --splitting --format=esm --outdir=js --minify --target=es2020 --chunk-names=chunks/[name]-[hash] --legal-comments=none && npx esbuild css/site.css --minify --outfile=css/site.min.css --log-level=warning && npx tsx scripts/build-pages.ts",
     "typecheck": "tsc -p .",
     "dev": "npm run build -- --watch"
   }

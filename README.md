@@ -5,7 +5,7 @@ Static site + one serverless function. Deploys to Vercel in about 5 minutes.
 ## Go live
 1. Push this folder to GitHub → Vercel → New Project → import (framework preset: **Other**).
 2. Add the environment variables below (Vercel → Settings → Environment Variables). Only the first three are required; every other integration switches on by itself when its keys are present.
-3. Point `www.livgreenlithium.com` to Vercel. SSL, HTTP/2, Brotli and the global edge CDN (load balancing) come with Vercel.
+3. Point `revoltlithium.com` to Vercel. SSL, HTTP/2, Brotli and the global edge CDN (load balancing) come with Vercel.
 4. Fill `js/config.js` → `tracking`, `verification`, `social`, `turnstileSiteKey`, `business.googleReviewUrl` and `salesPoints` (dealers), then run `npm run build`.
 5. Add prices in `api/catalog.js`. Emailed quotations then show price + 18% GST; while a price is `null` the quotation says the price will be shared on call.
 6. Submit `sitemap.xml` in Google Search Console and Bing Webmaster Tools.

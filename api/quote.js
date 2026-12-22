@@ -13,7 +13,7 @@ import { createHash } from 'node:crypto';
 import { CATALOG, GST_RATE, QUOTE_VALID_DAYS } from './catalog.js';
 
 const E = process.env;
-const SITE = (E.SITE_URL || 'https://www.livgreenlithium.com').replace(/\/$/, '');
+const SITE = (E.SITE_URL || 'https://revoltlithium.com').replace(/\/$/, '');
 const sha = v => createHash('sha256').update(String(v).trim().toLowerCase()).digest('hex');
 const PHONES = ['97560 73477', '94118 21060'];
 const hits = new Map();                                   // basic per-IP rate limit (5 / 10 min / instance)

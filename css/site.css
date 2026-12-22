@@ -4,8 +4,8 @@
             volt yellow #FFC629 · graphite #1C1F24 · soft grey #EEEEEA
    Type: Archivo (display, width axis) + Figtree (text)
    ===================================================================== */
-@font-face{font-family:"Archivo";src:url(../fonts/archivo-latin-wdth-normal.woff2) format("woff2");font-weight:100 900;font-stretch:62% 125%;font-display:swap}
-@font-face{font-family:"Figtree";src:url(../fonts/figtree-latin-wght-normal.woff2) format("woff2");font-weight:300 900;font-display:swap}
+@font-face{font-family:"Archivo";src:url(../fonts/archivo-sub.woff2) format("woff2");font-weight:100 900;font-stretch:62% 125%;font-display:swap}
+@font-face{font-family:"Figtree";src:url(../fonts/figtree-sub.woff2) format("woff2");font-weight:300 900;font-display:optional}
 
 :root{
   --midnight:#111418; --navy:#1A1E24; --navy-2:#262B33; --ivory:#F7F7F4; --lime:#FFC629; --lime-deep:#7A5900;
@@ -1245,3 +1245,5 @@ html{scrollbar-gutter:stable}
   .shot::after{--bw:90px;left:12px;bottom:12px}
   #stage-items::after{--bw:92px}
 }
+/* power lines start flowing once the page has settled, so the first paint is not competing with repaints */
+.sec + .sec::before,.rail::after,.hdr::after,.ftr::before,.hero h1 span::after{animation-delay:2.5s}

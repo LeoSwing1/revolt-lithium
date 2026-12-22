@@ -3,7 +3,7 @@
    Edit this one file to go live. Every ID left blank stays off.
    ============================================================ */
 window.REVOLT_CONFIG = {
-  siteUrl: 'https://www.livgreenlithium.com',          // canonical domain (from brochure)
+  siteUrl: 'https://revoltlithium.com',               // canonical domain (live on Vercel)
   business: {
     name: 'Revolt Lithium Energy Solutions',
     phones: ['+919756073477', '+919411821060'],        // shown everywhere on the site
