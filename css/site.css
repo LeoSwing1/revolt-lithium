@@ -1069,3 +1069,8 @@ html{scrollbar-gutter:stable}
 .trust li:first-child{padding-left:1rem}
 @media (max-width:1100px){.trust li:nth-child(4){padding-left:1rem}}
 @media (max-width:640px){.trust li:nth-child(odd){padding-left:.5rem}}
+/* stats rail: three equal columns across the full content width.
+   The decorative ::after line was being placed as a 4th grid column, which squeezed the three real ones. */
+.rail{grid-auto-flow:row;grid-template-columns:repeat(3,minmax(0,1fr))}
+.rail::after{grid-column:1/-1}
+@media (max-width:960px){.rail{grid-template-columns:1fr 1fr}}
