@@ -249,7 +249,7 @@ export function initViewer(canvas: HTMLCanvasElement, opts: { onModel?: (m: Batt
       if (m.display) ([[-W * .25, red], [W * .25, blk]] as [number, THREE.Material][]).forEach(([x, mat]) => { const t = new THREE.Mesh(new THREE.BoxGeometry(.09, .06, .02), mat); t.position.set(x, -H * .38, D / 2 + .01); g.add(t); });
     }
     // fit to view
-    const s = 0.9 / Math.max(W, H * (m.cable ? 1.3 : H > W * 1.4 ? 1.55 : 1.15), D);
+    const s = 1.02 / Math.max(W, H * (m.cable ? 1.25 : 1.08), D);   // tallest side fills the frame, cables still clear the top
     g.scale.setScalar(s); g.position.y = -0.02;
     shadow.scale.set(W * s * 1.8, D * s * 2.2, 1); shadow.position.y = -H * s / 2 - 0.02;
     return g;
@@ -291,7 +291,7 @@ export function initViewer(canvas: HTMLCanvasElement, opts: { onModel?: (m: Batt
     const r = canvas.getBoundingClientRect(); const w = Math.max(1, r.width), h = Math.max(1, r.height);
     renderer.setPixelRatio(dpr); renderer.setSize(w, h, false);
     camera.aspect = w / h;
-    camera.position.z = w / h < 0.9 ? 3.3 : 2.5;   // centred in the 3D dialog
+    camera.position.z = w / h < 0.9 ? 3.6 : 3.0;   // whole pack in frame, handles and cables included
     camera.updateProjectionMatrix();
     bgUni.uRes.value.set(w * dpr, h * dpr);
   }

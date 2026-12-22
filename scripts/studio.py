@@ -53,6 +53,36 @@ def clean(path):
     bb = Image.fromarray((a > 128).astype(np.uint8) * 255).getbbox()
     return obj.crop(bb)
 
+# Packs only photographed straight-on read as flat cards. Give them their real bulk:
+# the face is turned slightly away and the side and top of the case are built from the case's own colour.
+EXTRUDE = {'rt-5376': .34, 'rles-4830': .30}   # case depth as a share of the face width
+
+def extrude(obj, depth):
+    f = np.array(obj); h, w = f.shape[:2]; a = f[..., 3]
+    ring = np.zeros_like(a, bool); b = max(4, int(min(w, h) * .03))
+    ring[:b] = ring[-b:] = True; ring[:, :b] = ring[:, -b:] = True
+    case = np.median(f[ring & (a > 200)][:, :3], 0)
+    F = int(w * .9); D = int(w * depth * .5); r = int(D * .5); sag = int(h * .035)
+    W2, H2 = F + D + 2, h + r + sag + 2
+    out = np.zeros((H2, W2, 4), np.uint8)
+    T = r
+    face = np.float32([[0, T + sag], [F, T], [F, T + h], [0, T + h - sag]])   # camera front-right: the right edge is nearer
+    M = cv2.getPerspectiveTransform(np.float32([[0, 0], [w, 0], [w, h], [0, h]]), face)
+    warped = cv2.warpPerspective(f, M, (W2, H2), flags=cv2.INTER_LANCZOS4)
+    def poly(pts, top_rgb, bot_rgb):
+        m = np.zeros((H2, W2), np.uint8); cv2.fillConvexPoly(m, np.int32(pts), 255, cv2.LINE_AA)
+        g = np.linspace(0, 1, H2)[:, None, None]
+        col = (np.array(top_rgb)[None, None] * (1 - g) + np.array(bot_rgb)[None, None] * g)
+        layer = np.dstack([np.broadcast_to(col, (H2, W2, 3)), m]).astype(np.uint8)
+        return layer
+    side = poly([[F, T], [F + D, T - r], [F + D, T + h - r - 2 * sag], [F, T + h]],
+                np.clip(np.maximum(case * .62, 46), 0, 255), np.clip(np.maximum(case * .42, 30), 0, 255))
+    top = poly([[0, T + sag], [F, T], [F + D, T - r], [D, T + sag - r]],
+               np.clip(case * 1.12 + 8, 0, 255), np.clip(case * .95, 0, 255))
+    base = Image.new('RGBA', (W2, H2), (0, 0, 0, 0))
+    for layer in (side, top, warped): base.alpha_composite(Image.fromarray(layer, 'RGBA'))
+    return base.crop(base.getbbox())
+
 def frame(obj, W, H):
     # same visual bulk for every pack: scale so the silhouette covers the same area,
     # capped so nothing exceeds 82% of the width or 78% of the height
@@ -94,6 +124,7 @@ def frame(obj, W, H):
 ids = sys.argv[1:] or sorted(os.path.basename(f)[:-5] for f in glob.glob(A + '*.webp'))
 for id in ids:
     obj = clean(f'{A}{id}.webp')
+    if id in EXTRUDE: obj = extrude(obj, EXTRUDE[id])
     c = frame(obj, 1000, 750)
     c.save(f'{C}{id}.webp', quality=88, method=6)
     c.resize((400, 300), Image.LANCZOS).save(f'{C}{id}-400.webp', quality=84, method=6)

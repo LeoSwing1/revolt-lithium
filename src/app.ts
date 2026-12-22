@@ -32,8 +32,9 @@ const catName: Record<string, string> = { twowheeler: 'E-2 Wheeler', inverter: '
 const label = (m: BatteryModel) => `${m.brand} ${m.code}`;
 const pageUrl = (id: string) => `batteries/${(SLUGS as Record<string, string>)[id]}/`;
 const NO_ALPHA = new Set<string>();                           // every pack now has a real studio cut-out
-const cut = (id: string) => NO_ALPHA.has(id) ? `img/p/${id}-1200.webp` : `img/c/${id}.webp`;
-const thumb = (id: string) => NO_ALPHA.has(id) ? `img/p/${id}-600.webp` : `img/c/${id}-400.webp`;
+const IMGV = '?v=s2';                                          // img/ is cached for a year: bump this whenever scripts/studio.py re-renders
+const cut = (id: string) => (NO_ALPHA.has(id) ? `img/p/${id}-1200.webp` : `img/c/${id}.webp`) + IMGV;
+const thumb = (id: string) => (NO_ALPHA.has(id) ? `img/p/${id}-600.webp` : `img/c/${id}-400.webp`) + IMGV;
 const logo = (b: string, tone: 'dark' | 'light') => `img/brand/${b.toLowerCase()}-logo-${tone}.webp`;
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -82,9 +83,24 @@ function renderList() {
     </div>`;
   }).join('');
 }
+/* camera angles: packs shot from more than one side rotate between their real shots */
+const ALT = new Set(['lg-1344', 'lg-4830', 'lg-5040', 'lg-5112', 'lg-6045', 'rt-2688', 'rt-5040', 'rt-7232']);
+const angles = (id: string) => ALT.has(id) ? [id, id + '-alt'] : [id];
+let ang = 0, holdUntil = 0;
+function renderAngles() {
+  const a = angles(sel), bar = $('#f-angles'); bar.hidden = a.length < 2;
+  bar.innerHTML = a.map((k, i) => `<button type="button" class="ang${i === ang ? ' on' : ''}" data-ang="${i}" aria-pressed="${i === ang}" aria-label="Camera angle ${i + 1} of ${a.length}"><img src="img/c/${k}-400.webp${IMGV}" alt="" width="64" height="48" loading="lazy" decoding="async"></button>`).join('');
+}
+function showAngle(i: number) {
+  const a = angles(sel); ang = (i + a.length) % a.length;
+  const img = $<HTMLImageElement>('#f-img'), go = () => { img.src = `img/c/${a[ang]}.webp${IMGV}`; img.classList.remove('out'); };
+  if (!reduce) { img.classList.add('out'); setTimeout(go, 220); } else go();
+  $$('#f-angles .ang').forEach((b, j) => { b.classList.toggle('on', j === ang); b.setAttribute('aria-pressed', String(j === ang)); });
+}
 function renderFeature(animate = true) {
   const m = MODELS[sel], p = perf(m), img = $<HTMLImageElement>('#f-img'), media = $('#f-media');
   const apply = () => {
+    ang = 0; renderAngles();
     img.src = cut(sel); img.alt = `${label(m)} ${m.v}V ${m.ah}Ah LiFePO4 ${m.kind}`;
     media.dataset.brand = m.brand;
     const bl = $<HTMLImageElement>('#f-brand'); bl.src = logo(m.brand, 'dark'); bl.alt = m.brand;
@@ -120,7 +136,17 @@ $('#f-media').addEventListener('pointermove', e => {
   const media = $('#f-media'); if (!media.classList.contains('zoom')) return;
   const r = media.getBoundingClientRect(); $<HTMLImageElement>('#f-img').style.transformOrigin = `${(e.clientX - r.left) / r.width * 100}% ${(e.clientY - r.top) / r.height * 100}%`;
 });
-$('#f-media').addEventListener('click', e => { if ((e.target as Element).closest('.chip-btn')) return; $('#f-zoom').click(); });
+$('#f-media').addEventListener('click', e => { if ((e.target as Element).closest('.chip-btn,.ang')) return; $('#f-zoom').click(); });
+$('#f-angles').addEventListener('click', e => { const b = (e.target as Element).closest<HTMLElement>('[data-ang]'); if (!b) return; holdUntil = Date.now() + 12000; showAngle(+b.dataset.ang!); });
+$('#f-media').addEventListener('pointerenter', () => { holdUntil = Date.now() + 6000; });
+{ // auto-rotate between camera shots while the showcase is on screen and nobody is interacting
+  let onScreen = false;
+  new IntersectionObserver(([en]) => { onScreen = en.isIntersecting; }, { threshold: .4 }).observe($('#f-media'));
+  if (!reduce) setInterval(() => {
+    if (!onScreen || document.hidden || Date.now() < holdUntil || angles(sel).length < 2 || $('#f-media').classList.contains('zoom')) return;
+    showAngle(ang + 1);
+  }, 3600);
+}
 $('#f-real').addEventListener('click', () => openProduct(sel));
 $('#f-3d').addEventListener('click', () => open3D(sel));
 renderList(); renderFeature(false);
@@ -217,12 +243,16 @@ async function open3D(id: string) {
       const { initViewer } = await import('./viewer');
       viewer = initViewer($<HTMLCanvasElement>('#stage3d'));
       if (!viewer) throw new Error('no webgl');
-      viewer.setCharge(+$<HTMLInputElement>('#charge').value / 100); await viewer.start(d3Model);
+      viewer.setCharge(+$<HTMLInputElement>('#charge').value / 100); await viewer.start(d3Model); $('#stage3d').classList.add('ready');
     } catch { $('#stage3d').replaceWith(Object.assign(document.createElement('p'), { className: 'note', style: 'padding:24px', textContent: '3D view needs WebGL, which this browser has turned off. The photos and specifications above show the same battery.' })); }
   })();
   await booting; viewer?.setModel(d3Model);
 }
 $('.dlg-x', d3).addEventListener('click', () => d3.close());
+// fetch the 3D code before it is asked for: on first intent, or once the page is idle
+const warm3D = () => { import('./viewer'); };
+document.addEventListener('pointerover', e => { if ((e.target as Element).closest?.('[data-3d]')) warm3D(); }, { passive: true, once: false });
+if (matchMedia('(hover: hover) and (pointer: fine)').matches) setTimeout(warm3D, 3500);   // desktop only: phones fetch it on tap
 d3.addEventListener('click', e => { if (e.target === d3) d3.close(); });
 $('#charge').addEventListener('input', e => { viewer?.setCharge(+(e.target as HTMLInputElement).value / 100); readout(); });
 $('#xray').addEventListener('change', e => { const on = (e.target as HTMLInputElement).checked; viewer?.setXray(on); if (on) track('view_inside', { item_id: d3Model }); });

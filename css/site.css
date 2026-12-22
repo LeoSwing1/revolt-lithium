@@ -1029,3 +1029,19 @@ html{scrollbar-gutter:stable}
 .fc:hover .fc-img img{transform:scale(1.05)}
 .stage-item img,.stage-item.on img{filter:none;animation:none}
 @media (prefers-reduced-motion:reduce){.fc:hover .fc-img img{transform:none}}
+
+/* 3D view: the canvas must never size its own grid row (it grew past the dialog and pushed the model off-screen) */
+.d3{overflow:hidden;padding:0}
+.d3-wrap{grid-template-rows:auto minmax(0,1fr) auto}
+.d3 canvas{display:block;min-height:0;height:100%;opacity:0;transition:opacity .35s ease}
+.d3 canvas.ready{opacity:1}
+
+/* camera-angle bar on the showcase */
+.f-angles{position:absolute;right:16px;bottom:16px;display:flex;gap:6px;padding:5px;background:rgba(255,255,255,.92);border:1px solid var(--line);border-radius:14px;z-index:2}
+.f-angles[hidden]{display:none}
+.ang{width:64px;height:48px;padding:0;border:2px solid transparent;border-radius:10px;background:radial-gradient(75% 70% at 50% 58%,#fff 0%,#EEF0EA 100%);cursor:pointer;overflow:hidden;transition:border-color .2s}
+.ang img{width:100%;height:100%;object-fit:contain;display:block}
+.ang.on{border-color:var(--lime-deep,#111418)}
+.ang:focus-visible{outline:2px solid var(--midnight);outline-offset:2px}
+@media (max-width:640px){.f-angles{right:10px;bottom:10px}.ang{width:52px;height:40px}}
+.floor-film{max-width:1120px;margin-left:auto;margin-right:auto}
