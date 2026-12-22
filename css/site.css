@@ -1222,3 +1222,26 @@ html{scrollbar-gutter:stable}
   .fc-img img{width:100%!important;height:100%!important;max-height:none!important;object-fit:contain}
   .fc-b{padding:12px 14px 14px}
 }
+
+/* =====================================================================
+   REVOLT badge on every product and facility image (img/brand/revolt-badge.webp)
+   ===================================================================== */
+.fc-img,.f-media,.shot,.pic,.step .ph,.big-ph{position:relative}
+.fc-img::after,.f-media::after,.shot::after,.pic::after,.step .ph::before,.brand .bg::after,#stage-items::after,.big-ph::after{
+  content:"";position:absolute;z-index:3;pointer-events:none;
+  width:var(--bw,92px);aspect-ratio:314/72;background:url(../img/brand/revolt-badge.webp?v=1) center/contain no-repeat;
+  filter:drop-shadow(0 4px 10px rgba(17,20,24,.18))}
+.fc-img::after{right:10px;bottom:10px;--bw:84px}
+.pic::after{right:10px;bottom:10px;--bw:78px}
+.f-media::after{top:18px;left:50%;transform:translateX(-50%);--bw:112px}
+.shot::after{left:18px;bottom:18px;--bw:112px}
+.step .ph::before{right:10px;bottom:10px;--bw:86px}
+.big-ph::after{right:12px;bottom:12px;--bw:96px}
+.brand .bg::after{right:18px;top:18px;--bw:100px}
+#stage-items::after{right:4%;top:4%;--bw:118px}
+@media (max-width:640px){
+  .fc-img::after{--bw:72px;right:8px;bottom:8px}
+  .f-media::after{--bw:92px;top:14px}
+  .shot::after{--bw:90px;left:12px;bottom:12px}
+  #stage-items::after{--bw:92px}
+}
