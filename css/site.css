@@ -1061,3 +1061,5 @@ html{scrollbar-gutter:stable}
 }
 /* floor film runs the full content width like every other block */
 .floor-film{max-width:none}
+.f-media .f-angles .ang{position:relative}
+.f-media .f-angles .ang img{position:static!important;inset:auto!important;width:100%!important;height:100%!important;max-width:none!important;transform:none!important;margin:0!important;padding:0!important;filter:none!important}
