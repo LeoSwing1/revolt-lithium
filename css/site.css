@@ -1209,3 +1209,16 @@ html{scrollbar-gutter:stable}
 .feat:nth-of-type(5n+3){--fc:var(--c-blue);--fl:#D6E8FD;--fd:#0D3366}
 .feat:nth-of-type(5n+4){--fc:var(--c-red);--fl:#FFDCD6;--fd:#6B160A}
 .feat:nth-of-type(5n+5){--fc:var(--c-purple);--fl:#E7D6FF;--fd:#3B1F6B}
+/* phone: battery cards stay a compact row; the image cell must not take its width from the 4:3 ratio */
+@media (max-width:640px){
+  .fc{grid-template-columns:112px minmax(0,1fr)!important}
+  .fc-img{aspect-ratio:auto!important;width:112px;height:auto;min-height:100%;padding:6px!important;display:flex;align-items:center}
+  .fc-img img{width:100%;height:auto;max-height:100%;object-fit:contain}
+}
+/* phone, final: stack each card — photo across the full width on top, specs below — so the product is the focus */
+@media (max-width:640px){
+  .fc{display:flex!important;flex-direction:column}
+  .fc-img{width:auto!important;min-height:0!important;aspect-ratio:16/10!important;padding:0!important;display:block}
+  .fc-img img{width:100%!important;height:100%!important;max-height:none!important;object-fit:contain}
+  .fc-b{padding:12px 14px 14px}
+}
