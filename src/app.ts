@@ -463,3 +463,21 @@ function initLangSwitcher(): void {
 
 // Initialize language switcher
 initLangSwitcher();
+
+/* Floor film: nothing is fetched until it scrolls into view, and someone who
+   asks for reduced motion gets controls instead of an autoplaying loop. */
+(function floorFilm() {
+  const v = document.querySelector<HTMLVideoElement>('.floor-video');
+  if (!v) return;
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    v.controls = true; v.preload = 'metadata'; return;
+  }
+  if (!('IntersectionObserver' in window)) { v.autoplay = true; v.play().catch(() => {}); return; }
+  const io = new IntersectionObserver((entries) => {
+    for (const e of entries) {
+      if (e.isIntersecting) { v.play().catch(() => { v.controls = true; }); }
+      else { v.pause(); }
+    }
+  }, { threshold: 0.25 });
+  io.observe(v);
+})();

@@ -16,6 +16,7 @@ const esc = (s: string) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;'
 const slugify = (s: string) => s.toLowerCase().replace(/\./g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 const label = (m: M) => `${m.brand} ${m.code}`;
 const SLUGS: Record<string, string> = {
+  'lg-6045': 'livgreen-lg-6045-60v-45ah-e-scooter-battery', 'rt-7232': 'redtuff-lg-7232-72v-32ah-e-scooter-battery', 'lg-1344': 'livgreen-1-344kwh-12v-105ah-inverter-battery',
   'rt-5376': 'redtuff-rt-5376kwh-e-rickshaw-battery', 'lg-5112': 'livgreen-51-2v-105ah-e-rickshaw-battery', 'lg-96105': 'livgreen-96v-105ah-lithium-battery',
   'lg-4830': 'livgreen-lg-4830-48v-30ah-e-scooter-battery', 'lg-6030': 'livgreen-lg-6030-60v-30ah-e-scooter-battery', 'lg-6032': 'livgreen-lg-6032-60v-32ah-e-scooter-battery',
   'lg-7230': 'livgreen-lg-7230-72v-30ah-e-scooter-battery', 'rt-6030': 'redtuff-rt-6030-60v-30ah-e-scooter-battery', 'rles-6030': 'revolt-rles-60v-30ah-lithium-battery',
