@@ -1063,3 +1063,9 @@ html{scrollbar-gutter:stable}
 .floor-film{max-width:none}
 .f-media .f-angles .ang{position:relative}
 .f-media .f-angles .ang img{position:static!important;inset:auto!important;width:100%!important;height:100%!important;max-width:none!important;transform:none!important;margin:0!important;padding:0!important;filter:none!important}
+/* trust strip: no full-bleed band; it is a card on the same grid as the stats above it */
+.trust{background:transparent!important;border-bottom:0!important}
+.trust ul.container{padding-inline:0;max-width:var(--max);width:calc(100% - 2*var(--pad));background:var(--white);border:1px solid var(--line);border-radius:var(--r-l,18px);overflow:hidden}
+.trust li:first-child{padding-left:1rem}
+@media (max-width:1100px){.trust li:nth-child(4){padding-left:1rem}}
+@media (max-width:640px){.trust li:nth-child(odd){padding-left:.5rem}}
