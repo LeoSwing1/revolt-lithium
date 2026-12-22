@@ -31,7 +31,7 @@ const useText = (m: BatteryModel) => m.vehicle === 'rickshaw' ? 'E-rickshaw' : m
 const catName: Record<string, string> = { twowheeler: 'E-2 Wheeler', inverter: 'Inverter & Solar', rickshaw: 'E-Rickshaw' };
 const label = (m: BatteryModel) => `${m.brand} ${m.code}`;
 const pageUrl = (id: string) => `batteries/${(SLUGS as Record<string, string>)[id]}/`;
-const NO_ALPHA = new Set(['lg-5112']);                       // brochure artwork: framed studio image instead of a cut-out
+const NO_ALPHA = new Set<string>();                           // every pack now has a real studio cut-out
 const cut = (id: string) => NO_ALPHA.has(id) ? `img/p/${id}-1200.webp` : `img/c/${id}.webp`;
 const thumb = (id: string) => NO_ALPHA.has(id) ? `img/p/${id}-600.webp` : `img/c/${id}-400.webp`;
 const logo = (b: string, tone: 'dark' | 'light') => `img/brand/${b.toLowerCase()}-logo-${tone}.webp`;
