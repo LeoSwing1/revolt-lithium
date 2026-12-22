@@ -1074,3 +1074,4 @@ html{scrollbar-gutter:stable}
 .rail{grid-auto-flow:row;grid-template-columns:repeat(3,minmax(0,1fr))}
 .rail::after{grid-column:1/-1}
 @media (max-width:960px){.rail{grid-template-columns:1fr 1fr}}
+.pick[aria-pressed="true"]{border-color:var(--midnight);box-shadow:var(--sh-1)}

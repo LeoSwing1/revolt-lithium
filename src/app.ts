@@ -34,6 +34,7 @@ const pageUrl = (id: string) => `batteries/${(SLUGS as Record<string, string>)[i
 const NO_ALPHA = new Set<string>();                           // every pack now has a real studio cut-out
 const IMGV = '?v=s2';                                          // img/ is cached for a year: bump this whenever scripts/studio.py re-renders
 const cut = (id: string) => (NO_ALPHA.has(id) ? `img/p/${id}-1200.webp` : `img/c/${id}.webp`) + IMGV;
+const srcset = (id: string) => NO_ALPHA.has(id) ? '' : `img/c/${id}-400.webp${IMGV} 400w, img/c/${id}-600.webp${IMGV} 600w, img/c/${id}.webp${IMGV} 1000w`;
 const thumb = (id: string) => (NO_ALPHA.has(id) ? `img/p/${id}-600.webp` : `img/c/${id}-400.webp`) + IMGV;
 const logo = (b: string, tone: 'dark' | 'light') => `img/brand/${b.toLowerCase()}-logo-${tone}.webp`;
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -46,7 +47,7 @@ import('./common').then(m => m.initCommon());
   const FEAT = ['lg-6032', 'rt-5040', 'rt-6030', 'lg-2688', 'rt-5376'].filter(id => MODELS[id]);
   const wrap = $('#stage-items'), dots = $('#stage-dots'), stage = $('#stage');
   // first slide is server-rendered in home.html (fast LCP); the rest are added here
-  wrap.insertAdjacentHTML('beforeend', FEAT.slice(1).map(id => `<div class="stage-item" aria-hidden="true"><img src="${cut(id)}" alt="${label(MODELS[id])} ${MODELS[id].v}V ${MODELS[id].ah}Ah" width="1000" height="750" loading="lazy" decoding="async"></div>`).join(''));
+  wrap.insertAdjacentHTML('beforeend', FEAT.slice(1).map(id => `<div class="stage-item" aria-hidden="true"><img src="${cut(id)}" srcset="${srcset(id)}" sizes="(max-width: 900px) 90vw, 560px" alt="${label(MODELS[id])} ${MODELS[id].v}V ${MODELS[id].ah}Ah" width="1000" height="750" loading="lazy" decoding="async"></div>`).join(''));
   dots.innerHTML = FEAT.map((id, i) => `<button type="button" role="tab" aria-label="${label(MODELS[id])}" aria-current="${i === 0}"></button>`).join('');
   const items = $$('.stage-item', wrap), btns = $$<HTMLButtonElement>('button', dots);
   let cur = 0, timer = 0;
@@ -74,8 +75,8 @@ const DEFAULT: Record<string, string> = { rickshaw: 'rt-5376', twowheeler: 'lg-6
 function renderList() {
   $('#pick-list').innerHTML = ids.filter(id => MODELS[id].vehicle === cat).map(id => {
     const m = MODELS[id];
-    return `<div class="pick-row">
-      <button class="pick" type="button" role="option" data-pick="${id}" aria-selected="${id === sel}">
+    return `<div class="pick-row" role="presentation">
+      <button class="pick" type="button" data-pick="${id}" aria-pressed="${id === sel}">
       <img src="${thumb(id)}" alt="" width="84" height="64" loading="lazy" decoding="async">
       <span><span class="bt ${m.brand}">${brandR(m.brand)}</span><b>${m.code}</b><small>${useText(m)}</small></span>
       <span class="v">${m.v} V<br>${m.ah} Ah</span></button>
@@ -126,7 +127,7 @@ function selectCat(c: string, pick?: string) {
 function selectModel(id: string) {
   if (!MODELS[id]) return;
   if (MODELS[id].vehicle !== cat) return selectCat(MODELS[id].vehicle, id);
-  sel = id; $$('.pick').forEach(b => { const on = b.dataset.pick === id; b.setAttribute('aria-selected', String(on)); });
+  sel = id; $$('.pick').forEach(b => { const on = b.dataset.pick === id; b.setAttribute('aria-pressed', String(on)); });
   renderFeature(); track('view_item', { item_id: id, item_name: label(MODELS[id]), item_brand: MODELS[id].brand, source: 'showcase' });
 }
 $('#cat-tabs').addEventListener('click', e => { const b = (e.target as Element).closest<HTMLElement>('[data-cat]'); if (b) selectCat(b.dataset.cat!); });
@@ -169,7 +170,7 @@ finder.innerHTML = ids.map((id, i) => {
   const m = MODELS[id];
   const perf = isInv(m) ? `<b>≈${backupHr(m)} hr</b> backup at 500 W` : `<b>${rangeTxt(m)}</b> per charge`;
   return `<li class="fc" data-cat="${m.vehicle}" data-brand="${m.brand}" data-v="${m.v}" data-kwh="${m.kwh}" data-w="${m.warranty}" data-i="${i}">
-    <a class="fc-img ${m.brand}${NO_ALPHA.has(id) ? ' photo' : ''}" href="${pageUrl(id)}" tabindex="-1" aria-hidden="true"><img src="${cut(id)}" alt="""" loading="lazy" decoding="async" width="400" height="300"></a>
+    <a class="fc-img ${m.brand}${NO_ALPHA.has(id) ? ' photo' : ''}" href="${pageUrl(id)}" tabindex="-1" aria-hidden="true"><img src="${cut(id)}" srcset="${srcset(id)}" sizes="(max-width: 640px) 108px, (max-width: 1100px) 45vw, 300px" alt="""" loading="lazy" decoding="async" width="400" height="300"></a>
     <div class="fc-b">
       <div class="fc-top"><span class="bt ${m.brand}">${brandR(m.brand)}</span><small>${catName[m.vehicle]}</small></div>
       <h3><a href="${pageUrl(id)}">${m.code}</a></h3>

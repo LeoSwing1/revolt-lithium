@@ -128,6 +128,7 @@ for id in ids:
     c = frame(obj, 1000, 750)
     c.save(f'{C}{id}.webp', quality=88, method=6)
     c.resize((400, 300), Image.LANCZOS).save(f'{C}{id}-400.webp', quality=84, method=6)
+    c.resize((600, 450), Image.LANCZOS).save(f'{C}{id}-600.webp', quality=84, method=6)
     big = frame(obj, 1200, 900); small = big.resize((600, 450), Image.LANCZOS)
     for im, w in ((big, 1200), (small, 600)):
         im.save(f'{P}{id}-{w}.webp', quality=86, method=6); im.save(f'{P}{id}-{w}.avif', quality=62)
